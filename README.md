@@ -1,0 +1,75 @@
+# UNMUTE
+
+**Train the way you connect.**
+
+UNMUTE is a mobile-first, **100% offline Progressive Web Application (PWA)** for developing real-world communication, conversational flow, and emotional listening skills through deliberate practice, interactive simulations, and real-world challenges.
+
+---
+
+## Core Principles
+
+- **100% Offline & Private by Design:** No backend, no accounts, no cloud database, no runtime LLM/AI APIs, no external fonts or CDN requests, and no analytics or telemetry. All lesson content, evaluations, fonts (`@fontsource/manrope`, `@fontsource/newsreader`), icons, and user progress live locally in the browser via IndexedDB (Dexie.js) and Workbox precaching.
+- **Active Practice First:** Designed around `LEARN → OBSERVE → PRACTISE → APPLY → REFLECT → REPEAT`, with low-energy mode support for days when social energy is low.
+- **Evidence-Informed Curriculum:** Every factual communication claim is tracked and verified in [CONTENT_SOURCES.md](./CONTENT_SOURCES.md), [docs/research/module-01-conversational-flow.md](./docs/research/module-01-conversational-flow.md), and [docs/research/module-02-emotional-intelligence.md](./docs/research/module-02-emotional-intelligence.md).
+
+---
+
+## What Is Implemented
+
+### Module 01 — Conversational Flow
+- **1.1 The Art of Follow-Up Questions:** `Notice → Choose → Explore` (`classification`, `follow-up-choice`, `detail-identification`, `open-ended`, `rapid-fire`, `branching-conversation`)
+- **1.2 The Power of Curiosity:** `question-transform`
+- **1.3 The Interview Trap:** `conversation-balance` (`Acknowledge → Share → Ask`)
+- **1.4 Going Deeper:** `depth-explorer` (6-level depth ladder & boundary respect)
+- **1.5 Connecting the Dots:** `topic-bridge`
+- **1.6 Saving a Dying Conversation:** `conversation-rescue`
+- **1.7 Module 01 Mastery Challenge:** 8 unguided branching scenarios with post-conversation debriefs
+
+### Module 02 — Emotional Intelligence & Listening
+- **2.1 Reading Between the Lines:** `message-explorer` (`Observe → Interpret → Check`)
+- **2.2 Making People Feel Heard:** `reflection-rewrite` (including active-constructive listening)
+- **2.3 Naming the Feeling:** `emotion-explorer` (tentative emotion labeling & accepting corrections)
+- **2.4 Validation Without Agreement:** `perspective-switch` (event/feeling/conclusion separation & boundaries)
+- **2.5 Stop Trying to Fix Everything:** `support-simulator` (matching venting vs. practical help)
+- **2.6 Reading the Room:** `social-context` (calibrating to privacy, clock, and energy)
+- **2.7 Module 02 Mastery Challenge:** 12 branching scenarios paired with **The Hidden Perspective** post-conversation reveal
+
+---
+
+## Tech Stack
+
+- **UI & Routing:** React 18, TypeScript (strict mode), Material UI v6, React Router v6
+- **Build & Offline PWA:** Vite 6, `vite-plugin-pwa` (Workbox `generateSW`), locally bundled `@fontsource/manrope` and `@fontsource/newsreader`
+- **State & Persistence:** Zustand (ephemeral UI state) + IndexedDB via Dexie.js (`unmute-db`)
+- **Testing:** Vitest + React Testing Library + `fake-indexeddb`, Playwright (Chromium E2E + offline verification)
+
+---
+
+## Local Development & Verification
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Typecheck, lint, unit tests, and production PWA build
+npm run typecheck
+npm run lint
+npm test
+npm run build
+
+# Run Playwright end-to-end tests (uses vite preview on port 4173)
+npm run test:e2e
+```
+
+---
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System architecture, data layer, PWA offline strategy, and implemented modules
+- [CONTENT_SOURCES.md](./CONTENT_SOURCES.md) — Baseline verified source list
+- [docs/research/module-01-conversational-flow.md](./docs/research/module-01-conversational-flow.md) — Module 01 claim-by-claim research log
+- [docs/research/module-02-emotional-intelligence.md](./docs/research/module-02-emotional-intelligence.md) — Module 02 claim-by-claim research log
+- [LESSON_AUTHORING_GUIDE.md](./LESSON_AUTHORING_GUIDE.md) — Guide for authoring future modules and lessons

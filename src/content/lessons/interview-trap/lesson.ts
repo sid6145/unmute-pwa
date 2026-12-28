@@ -1,0 +1,373 @@
+import type { LessonDefinition } from '../../../types/content';
+
+export const INTERVIEW_TRAP_LESSON: LessonDefinition = {
+  id: 'interview-trap',
+  moduleId: 'module-01',
+  lessonNumber: '1.3',
+  tagline: 'Turn a question-and-answer session into a real conversation.',
+  primaryMechanic: 'Conversation balance',
+  version: '1.0.0',
+  title: 'The Interview Trap',
+  category: 'Conversation',
+  secondarySkills: ['Reciprocity', 'Self-disclosure', 'Acknowledgment'],
+  difficulty: 'Beginner',
+  learningObjective:
+    'Balance curiosity with acknowledgments, observations, opinions, and brief personal contributions—without hijacking the spotlight or forcing a fixed speaking ratio.',
+  evaluationCriteria: [
+    'Responsiveness',
+    'Reciprocity across turns',
+    'Relevant contributions',
+    'Appropriate self-disclosure',
+    'Avoidance of topic hijacking',
+  ],
+  keyTakeaway:
+    'Questions are only half of a conversation. Acknowledge → Share → Ask is a flexible menu—not a rigid checklist. Sometimes the best response is a warm observation or acknowledgment with no question at all.',
+  thresholds: {
+    theoryStagesRequired: 3,
+    guidedObjectiveAttemptsRequired: 4,
+    guidedOpenEndedAttemptsRequired: 2,
+  },
+  sources: [
+    {
+      id: 'sprecher-2013-jesp',
+      kind: 'research',
+      title: 'Taking Turns: Reciprocal Self-Disclosure Promotes Liking in Initial Interactions',
+      authorsOrCreator: 'Susan Sprecher, Stanislav Treger, Joshua D. Wondra, Nicole Hilaire, Kevin Wallpe',
+      year: '2013',
+      publication: 'Journal of Experimental Social Psychology, Vol. 49, Issue 5, pp. 860–866',
+      doi: '10.1016/j.jesp.2013.03.017',
+      summary:
+        'In two-part get-acquainted experiments, pairs who took turns asking and answering questions (reciprocal disclosure) reported greater liking, closeness, and enjoyment than pairs where one person only disclosed and the other only listened.',
+      supportsConcepts: [
+        'Turn-taking reciprocity promotes liking and closeness in initial interactions',
+        'Being purely a questioner without sharing can reduce mutual warmth',
+      ],
+      limitations:
+        'Observed in structured lab get-acquainted dyads; does not prescribe a specific numerical ratio (such as 70/30).',
+    },
+    {
+      id: 'samhsa-tip35-trap',
+      kind: 'research',
+      title: 'SAMHSA TIP 35: The Question-Answer Trap & Reflective Listening',
+      authorsOrCreator: 'Substance Abuse and Mental Health Services Administration',
+      year: '2019',
+      publication: 'Treatment Improvement Protocol (TIP) Series 35',
+      url: 'https://library.samhsa.gov/sites/default/files/tip-35-pep19-02-01-003.pdf',
+      summary:
+        'Describes how asking consecutive questions without reflecting or acknowledging puts the other person in a passive, interrogated role.',
+      supportsConcepts: ['Avoiding consecutive rapid-fire questions', 'Using acknowledgments and reflections'],
+      limitations: 'Counseling framework adapted for everyday conversational awareness.',
+    },
+  ],
+  workedExamples: [
+    {
+      id: 'we-13-1',
+      context: 'Guitar hobby',
+      dialogue: [
+        { speaker: 'Aarav', text: "I've been learning guitar for the past six months." },
+        {
+          speaker: 'You',
+          text: 'Six months is impressive. I tried learning guitar once and barely survived the first few chords. What’s been your favourite song to learn?',
+          highlight: true,
+        },
+      ],
+      takeaway: 'Combines Acknowledge + brief relatable Share + one Ask.',
+    },
+    {
+      id: 'we-13-2',
+      context: 'Responding without a question',
+      dialogue: [
+        { speaker: 'Aarav', text: "I've been learning guitar for the past six months." },
+        {
+          speaker: 'You',
+          text: "I've always admired people who can pick up an instrument. It seems incredibly satisfying once things start clicking.",
+          highlight: true,
+        },
+      ],
+      takeaway: 'A warm observation with no question gives Aarav room to continue naturally.',
+    },
+  ],
+  counterexamples: [
+    {
+      id: 'ce-13-1',
+      title: 'Four questions in a row',
+      dialogue: [
+        { speaker: 'Aarav', text: "I've been learning guitar for the past six months." },
+        { speaker: 'You', text: 'Which guitar do you have? How much did it cost? Do you take classes? How often do you practise?' },
+      ],
+      whyItBackfires: 'Feels like a product survey—gives zero reaction or warmth.',
+      betterAlternative: 'React to the six-month milestone first, then ask one focused question.',
+    },
+    {
+      id: 'ce-13-2',
+      title: 'Hijacking a vulnerable moment',
+      dialogue: [
+        { speaker: 'Friend', text: 'My father has been unwell recently.' },
+        { speaker: 'You', text: 'Yeah, the same thing happened to me. Let me tell you all about my dad’s hospital stay.' },
+      ],
+      whyItBackfires: 'Swings the spotlight onto your own story when they needed empathy.',
+      betterAlternative: 'That sounds difficult. How have you been managing?',
+    },
+  ],
+  stages: [
+    {
+      id: 'st-13-1',
+      stageNumber: 1,
+      title: 'When Curiosity Feels Like an Interrogation',
+      subtitle: 'Why good listeners still stall conversations',
+      sourceKind: 'research',
+      sourceIds: ['sprecher-2013-jesp', 'samhsa-tip35-trap'],
+      attributionLabel: 'Research (Sprecher et al., 2013) & SAMHSA TIP 35',
+      paragraphs: [
+        'If you are used to being the quiet listener, it is tempting to hide behind questions. You ask one question, get an answer, and immediately fire the next.',
+        'Research on initial interactions (Sprecher et al., 2013) found that pairs who took turns sharing reciprocally liked each other more and felt closer than pairs where one person only listened while the other disclosed.',
+      ],
+    },
+    {
+      id: 'st-13-2',
+      stageNumber: 2,
+      title: 'Acknowledge → Share → Ask',
+      subtitle: 'A flexible menu, not a rigid rule',
+      sourceKind: 'app_framework',
+      sourceIds: ['samhsa-tip35-trap'],
+      attributionLabel: 'Practical coaching framework',
+      paragraphs: [
+        'You do not need to do all three in every turn! Mix and match: Acknowledge only, Acknowledge + Ask, Share + Invite, or simply make an Observation.',
+        'Never invent a personal experience just to have something to share. If you cannot relate directly, acknowledge their feeling or express genuine curiosity instead.',
+      ],
+      callout: {
+        title: 'Relating vs. hijacking',
+        body: 'When someone shares something tough ("My father has been unwell"), taking over with a long story about yourself steals the floor. Keep shares brief and supportive.',
+      },
+    },
+  ],
+  exercises: [
+    {
+      id: 'cb-01',
+      lessonId: 'interview-trap',
+      type: 'conversation-balance',
+      contextTag: 'Hobbies',
+      difficulty: 'standard',
+      speakerName: 'Aarav',
+      turns: [
+        { speaker: 'Aarav', text: "I've been learning guitar for the past six months.", moveType: 'share' },
+        { speaker: 'You', text: 'Which guitar did you buy?', moveType: 'question' },
+        { speaker: 'Aarav', text: 'Just a beginner acoustic Yamaha.', moveType: 'share' },
+        { speaker: 'You', text: 'Do you take classes? How much do you practise?', moveType: 'question' },
+        { speaker: 'Aarav', text: 'Yeah, weekends mostly.', moveType: 'share' },
+      ],
+      prompt: 'Notice how every user turn was a bare question. Which response restores warmth and balance?',
+      options: [
+        {
+          id: 'a',
+          text: 'Six months is solid commitment—I tried chords once and my fingers gave up in a week! What’s been the most fun song to play so far?',
+          moveLabel: 'Acknowledge + Share + Ask',
+          isBalanced: true,
+          explanation: 'Reacting warmly and sharing a quick, relatable detail makes the exchange feel mutual.',
+        },
+        {
+          id: 'b',
+          text: 'How much did the weekend classes cost?',
+          moveLabel: 'Question',
+          isBalanced: false,
+          explanation: 'Continues the Q&A interrogation without reacting to anything he shared.',
+        },
+        {
+          id: 'c',
+          text: 'Oh, I’ve played electric guitar for eight years and even formed a college band—let me send you my playlist.',
+          moveLabel: 'Long self-focus',
+          isBalanced: false,
+          explanation: 'Shifts the spotlight away from his beginner journey.',
+        },
+      ],
+      coachingNote: 'One brief reaction or share breaks the interrogation rhythm immediately.',
+    },
+    {
+      id: 'cb-02',
+      lessonId: 'interview-trap',
+      type: 'conversation-balance',
+      contextTag: 'Sensitive moment',
+      difficulty: 'challenging',
+      speakerName: 'Meera',
+      turns: [
+        { speaker: 'Meera', text: 'My father has been unwell recently, so weekends have been mostly hospital visits.', moveType: 'share' },
+      ],
+      prompt: 'Choose the response that shows care without hijacking the conversation.',
+      options: [
+        {
+          id: 'a',
+          text: 'That sounds really heavy to carry. How have you been holding up through all the hospital runs?',
+          moveLabel: 'Acknowledge + Gentle Ask',
+          isBalanced: true,
+          explanation: 'Centres Meera’s experience with genuine warmth.',
+        },
+        {
+          id: 'b',
+          text: 'Oh, the exact same thing happened to my uncle last year—let me tell you the whole story of what we went through.',
+          moveLabel: 'Hijacking share',
+          isBalanced: false,
+          explanation: 'Redirects attention to your own story during a vulnerable moment.',
+        },
+        {
+          id: 'c',
+          text: 'Which hospital is he in? What’s the exact diagnosis? Which doctor?',
+          moveLabel: 'Medical interrogation',
+          isBalanced: false,
+          explanation: 'Too invasive and clinical when she needs empathy first.',
+        },
+      ],
+      coachingNote: 'Personal sharing is for building connection—not competing for the spotlight.',
+    },
+    {
+      id: 'cb-03',
+      lessonId: 'interview-trap',
+      type: 'conversation-balance',
+      contextTag: 'Statement without question',
+      difficulty: 'standard',
+      speakerName: 'Karan',
+      turns: [
+        { speaker: 'Karan', text: 'I finally finished reading a 700-page novel I’d been putting off for a year.', moveType: 'share' },
+      ],
+      prompt: 'Which response keeps the conversation inviting WITHOUT asking a question?',
+      options: [
+        {
+          id: 'a',
+          text: 'Finishing a 700-page book feels like a real accomplishment—especially when it’s been sitting on your shelf that long.',
+          moveLabel: 'Observation + Acknowledgment',
+          isBalanced: true,
+          explanation: 'Validates his win and naturally invites him to say what he thought of the ending.',
+        },
+        {
+          id: 'b',
+          text: 'Cool.',
+          moveLabel: 'Minimal',
+          isBalanced: false,
+          explanation: 'Too flat—gives him nothing to bounce off.',
+        },
+        {
+          id: 'c',
+          text: 'Which book was it and how long did it take?',
+          moveLabel: 'Question',
+          isBalanced: false,
+          explanation: 'Fine, though this exercise practises responding warmly without a question.',
+        },
+      ],
+      coachingNote: 'Thoughtful observations prove you don’t always need a question mark to keep a chat alive.',
+    },
+    {
+      id: 'int-open-01',
+      lessonId: 'interview-trap',
+      type: 'open-ended',
+      contextTag: 'Coffee break',
+      difficulty: 'standard',
+      speakerName: 'Priya',
+      situation: 'Chatting during a mid-afternoon tea break.',
+      statement: 'I’ve been trying to cook without looking at recipes this week, just winging it.',
+      sampleResponses: [
+        'That’s brave—I still panic if I don’t measure out teaspoons. Has anything surprisingly good come out of winging it?',
+        'There’s something really freeing about cooking by instinct once you stop stressing over exact measurements.',
+        'Haha, I respect the confidence! Any surprise wins or glorious disasters so far?',
+      ],
+      coachingNote: 'Try responding with an observation or brief share before (or instead of) asking a question.',
+    },
+    {
+      id: 'int-branch-01',
+      lessonId: 'interview-trap',
+      type: 'branching-conversation',
+      contextTag: 'Colleague catch-up',
+      difficulty: 'challenging',
+      title: 'The Guarded Teammate',
+      setting: 'Lunch with Rohan, who tends to clam up if he feels interrogated.',
+      startNodeId: 'r1',
+      nodes: {
+        r1: {
+          id: 'r1',
+          speaker: 'Rohan',
+          text: 'Yeah, I spent the weekend fixing up an old bicycle.',
+          choices: [
+            {
+              id: 'r1-q',
+              text: 'What model is it? Where did you buy the parts? How long did it take?',
+              styleLabel: 'Rapid questions',
+              feedback: 'Three questions at once made Rohan retreat into short answers.',
+              isReasonable: false,
+              nextNodeId: 'r2-guarded',
+            },
+            {
+              id: 'r1-bal',
+              text: 'That sounds satisfying—I miss tinkering with physical things after staring at screens all week. Did you manage to take it for a spin?',
+              styleLabel: 'Observe + Share + Ask',
+              feedback: 'Sharing a relatable thought relaxed the tone immediately.',
+              isReasonable: true,
+              nextNodeId: 'r2-open',
+            },
+          ],
+        },
+        'r2-guarded': {
+          id: 'r2-guarded',
+          speaker: 'Rohan',
+          text: 'Just an old Hero cycle. Local shop. Couple of hours.',
+          choices: [
+            {
+              id: 'r2g-recover',
+              text: 'Nice—honestly, working with your hands for a couple hours sounds way better than scrolling all Sunday.',
+              styleLabel: 'Observation (no question)',
+              feedback: 'Dropping the questions gave him room to breathe and open up.',
+              isReasonable: true,
+              nextNodeId: 'r2-open',
+            },
+          ],
+        },
+        'r2-open': {
+          id: 'r2-open',
+          speaker: 'Rohan',
+          text: 'Yeah! Took it down to the promenade at 6:30 a.m. before the traffic started—felt like being a kid again.',
+          choices: [
+            {
+              id: 'r2o-end',
+              text: 'Early morning rides before the city wakes up are unbeatable. Glad you got it running!',
+              styleLabel: 'Warm acknowledgment',
+              feedback: 'Balanced, warm, and natural.',
+              isReasonable: true,
+              nextNodeId: 'r3-end',
+            },
+          ],
+        },
+        'r3-end': {
+          id: 'r3-end',
+          speaker: 'Rohan',
+          text: 'Thanks! Let me know if you ever want to join for a Sunday morning ride.',
+          isEnd: true,
+          endSummary:
+            'By balancing questions with observations and brief sharing, Rohan shifted from one-word replies to inviting you along.',
+        },
+      },
+    },
+  ],
+  challenges: [
+    {
+      id: 'ch-13-noq',
+      lessonId: 'interview-trap',
+      order: 1,
+      title: 'Respond Without a Question',
+      shortLabel: 'No question',
+      instruction:
+        'During a conversation today, respond to something someone shares using a warm observation, acknowledgment, or brief personal connection—without immediately asking another question.',
+      respectfulBoundaryNote: 'Give them space to respond or elaborate naturally.',
+      lowEnergyFriendly: true,
+      suggestedContext: 'Any casual chat with a friend or colleague.',
+    },
+    {
+      id: 'ch-13-asa',
+      lessonId: 'interview-trap',
+      order: 2,
+      title: 'Acknowledge → Share → Ask',
+      shortLabel: 'Balance',
+      instruction:
+        'React to what someone said, add one short honest detail from your own experience, and follow up with one question.',
+      respectfulBoundaryNote: 'Keep your share brief so the conversation stays two-way.',
+      lowEnergyFriendly: false,
+      suggestedContext: 'Coffee break or dinner table.',
+    },
+  ],
+};

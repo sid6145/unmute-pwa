@@ -1,0 +1,48 @@
+export const lightTokens = {
+  background: '#F6F7F5',
+  surface: '#FFFFFF',
+  surfaceRecessed: '#ECEFEC',
+  surfaceElevated: '#FFFFFF',
+  textPrimary: '#16201C',
+  textSecondary: '#54605B',
+  primary: '#176B52',
+  primaryHover: '#125743',
+  primarySoft: '#DFEFE7',
+  primaryOn: '#FFFFFF',
+  accentWarm: '#B85D3B',
+  accentWarmSoft: '#F8EBE5',
+  divider: 'rgba(22, 32, 28, 0.08)',
+  success: '#176B52',
+  successSoft: '#DFEFE7',
+  warning: '#9A6216',
+  warningSoft: '#FBF1DF',
+  info: '#2C5E7A',
+  infoSoft: '#E4EFF5',
+} as const;
+
+export const darkTokens = {
+  background: '#101412',
+  surface: '#191F1C',
+  surfaceRecessed: '#212824',
+  surfaceElevated: '#232B27',
+  textPrimary: '#ECF2EE',
+  textSecondary: '#A4B2AA',
+  primary: '#83D9B4',
+  primaryHover: '#9AE2C3',
+  primarySoft: 'rgba(131, 217, 180, 0.14)',
+  primaryOn: '#0B241B',
+  accentWarm: '#E5A082',
+  accentWarmSoft: 'rgba(229, 160, 130, 0.14)',
+  divider: 'rgba(236, 242, 238, 0.10)',
+  success: '#83D9B4',
+  successSoft: 'rgba(131, 217, 180, 0.14)',
+  warning: '#E4B86B',
+  warningSoft: 'rgba(228, 184, 107, 0.14)',
+  info: '#8DC4DF',
+  infoSoft: 'rgba(141, 196, 223, 0.14)',
+} as const;
+
+export const fontFamilies = {
+  sans: '"Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  serif: '"Newsreader", Georgia, "Times New Roman", serif',
+} as const;

@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build & PWA artifacts
+dist/
+dist-ssr/
+
+# Test & coverage outputs
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+
+# Environment & local agent metadata
+.env
+.env.local
+.env.*.local
+.gemini/
+.cache/
+.config/
+.local/
+.npm/
+.android/
+.gradle/
+.bash_logout
+.bashrc
+.profile
+
+# Editor & OS files
+.DS_Store
+*.log
+.gitconfig
