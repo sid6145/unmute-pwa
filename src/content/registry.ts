@@ -487,10 +487,92 @@ export function validateAllLessonContent(lessons: LessonDefinition[] = LESSONS):
   return { valid: errors.length === 0, errors };
 }
 
+export interface MasteryScenarioGraphStats {
+  id: string;
+  nodeCount: number;
+  choiceCount: number;
+  reachableNodeCount: number;
+  unreachableNodeIds: string[];
+  reachableEndNodeIds: string[];
+  minTurnsToEnd: number;
+  maxTurnsToEnd: number;
+  hasRecoveryChoice: boolean;
+  hasContextEvent: boolean;
+}
+
+export function analyzeMasteryScenarioGraph(sc: MasteryScenario): MasteryScenarioGraphStats {
+  const reachable = new Set<string>();
+  const queue: string[] = sc.nodes[sc.startNodeId] ? [sc.startNodeId] : [];
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    if (reachable.has(cur)) continue;
+    reachable.add(cur);
+    const node = sc.nodes[cur];
+    for (const ch of node?.choices ?? []) {
+      if (ch.nextNodeId && sc.nodes[ch.nextNodeId] && !reachable.has(ch.nextNodeId)) {
+        queue.push(ch.nextNodeId);
+      }
+    }
+  }
+
+  const allNodeIds = Object.keys(sc.nodes);
+  const unreachableNodeIds = allNodeIds.filter((id) => !reachable.has(id));
+  const reachableEndNodeIds = Array.from(reachable).filter((id) => sc.nodes[id]?.isEnd);
+
+  let minTurnsToEnd = Infinity;
+  let maxTurnsToEnd = 0;
+  function dfsDepth(nodeId: string, depth: number, visited: Set<string>) {
+    const node = sc.nodes[nodeId];
+    if (!node) return;
+    if (node.isEnd) {
+      if (depth < minTurnsToEnd) minTurnsToEnd = depth;
+      if (depth > maxTurnsToEnd) maxTurnsToEnd = depth;
+      return;
+    }
+    if (visited.has(nodeId)) return;
+    const nextVisited = new Set(visited);
+    nextVisited.add(nodeId);
+    for (const ch of node.choices ?? []) {
+      if (ch.nextNodeId && sc.nodes[ch.nextNodeId]) {
+        dfsDepth(ch.nextNodeId, depth + 1, nextVisited);
+      }
+    }
+  }
+  if (sc.nodes[sc.startNodeId]) {
+    dfsDepth(sc.startNodeId, 0, new Set());
+  }
+
+  const choiceCount = Object.values(sc.nodes).reduce(
+    (sum, n) => sum + (n.choices?.length ?? 0),
+    0,
+  );
+  const hasRecoveryChoice = Object.values(sc.nodes).some((n) =>
+    (n.choices ?? []).some((ch) => Boolean(ch.isRecovery)),
+  );
+  const hasContextEvent = Object.values(sc.nodes).some((n) => Boolean(n.contextEvent));
+
+  return {
+    id: sc.id,
+    nodeCount: allNodeIds.length,
+    choiceCount,
+    reachableNodeCount: reachable.size,
+    unreachableNodeIds,
+    reachableEndNodeIds,
+    minTurnsToEnd: minTurnsToEnd === Infinity ? 0 : minTurnsToEnd,
+    maxTurnsToEnd,
+    hasRecoveryChoice,
+    hasContextEvent,
+  };
+}
+
 export function validateMasteryScenarios(scenarios: MasteryScenario[]): ContentValidationResult {
   const errors: string[] = [];
   const ids = new Set<string>();
   for (const sc of scenarios) {
+    if (!sc.id || !sc.id.trim()) {
+      errors.push('Mastery scenario missing id.');
+      continue;
+    }
     if (ids.has(sc.id)) {
       errors.push(`Duplicate mastery scenario ID: ${sc.id}`);
     }
@@ -499,15 +581,68 @@ export function validateMasteryScenarios(scenarios: MasteryScenario[]): ContentV
       errors.push(`Mastery scenario ${sc.id} missing startNodeId ${sc.startNodeId}`);
     }
     for (const [nodeId, node] of Object.entries(sc.nodes)) {
-      if (!node.isEnd && (!node.choices || node.choices.length === 0)) {
-        errors.push(`Mastery node ${sc.id}:${nodeId} non-end has no choices.`);
+      if (node.id !== nodeId) {
+        errors.push(`Mastery node ${sc.id}:${nodeId} has mismatched id "${node.id}".`);
       }
-      if (node.choices) {
-        for (const ch of node.choices) {
-          if (ch.nextNodeId && !sc.nodes[ch.nextNodeId]) {
-            errors.push(`Mastery choice ${sc.id}:${nodeId}:${ch.id} points to missing node ${ch.nextNodeId}`);
-          }
+      if (!node.speaker?.trim() || !node.text?.trim()) {
+        errors.push(`Mastery node ${sc.id}:${nodeId} missing speaker or text.`);
+      }
+      if (node.isEnd) {
+        if (!node.endOutcome?.trim()) {
+          errors.push(`Mastery end node ${sc.id}:${nodeId} missing endOutcome.`);
         }
+        continue;
+      }
+      if (!node.choices || node.choices.length === 0) {
+        errors.push(`Mastery node ${sc.id}:${nodeId} non-end has no choices.`);
+        continue;
+      }
+      const choiceIds = new Set<string>();
+      for (const ch of node.choices) {
+        if (!ch.id || !ch.id.trim()) {
+          errors.push(`Mastery choice in ${sc.id}:${nodeId} missing id.`);
+        } else if (choiceIds.has(ch.id)) {
+          errors.push(`Duplicate mastery choice id "${ch.id}" in ${sc.id}:${nodeId}.`);
+        } else {
+          choiceIds.add(ch.id);
+        }
+        if (!ch.text?.trim() || !ch.skillTag?.trim()) {
+          errors.push(`Mastery choice ${sc.id}:${nodeId}:${ch.id} missing text or skillTag.`);
+        }
+        if (!ch.nextNodeId) {
+          errors.push(`Mastery choice ${sc.id}:${nodeId}:${ch.id} missing nextNodeId.`);
+        } else if (!sc.nodes[ch.nextNodeId]) {
+          errors.push(`Mastery choice ${sc.id}:${nodeId}:${ch.id} points to missing node ${ch.nextNodeId}`);
+        }
+      }
+    }
+
+    const stats = analyzeMasteryScenarioGraph(sc);
+    if (stats.unreachableNodeIds.length > 0) {
+      errors.push(
+        `Mastery scenario ${sc.id} has unreachable nodes: ${stats.unreachableNodeIds.join(', ')}`,
+      );
+    }
+    if (stats.reachableEndNodeIds.length === 0) {
+      errors.push(`Mastery scenario ${sc.id} has no reachable end nodes.`);
+    }
+
+    // Reverse reachability check: every reachable node must be able to reach an end node (no trapped cycles)
+    const canReachEnd = new Set<string>(stats.reachableEndNodeIds);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const [nodeId, node] of Object.entries(sc.nodes)) {
+        if (canReachEnd.has(nodeId)) continue;
+        if ((node.choices ?? []).some((ch) => ch.nextNodeId && canReachEnd.has(ch.nextNodeId))) {
+          canReachEnd.add(nodeId);
+          changed = true;
+        }
+      }
+    }
+    for (const nodeId of Object.keys(sc.nodes)) {
+      if (!stats.unreachableNodeIds.includes(nodeId) && !canReachEnd.has(nodeId)) {
+        errors.push(`Mastery scenario ${sc.id} node ${nodeId} cannot reach any end node (infinite loop).`);
       }
     }
   }

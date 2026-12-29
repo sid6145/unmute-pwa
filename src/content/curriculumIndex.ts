@@ -2034,7 +2034,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Follow-up questions",
       "Curiosity",
       "Balance",
-      "Topic bridging"
+      "Topic bridging",
+      "Recovery"
     ]
   },
   {
@@ -2050,7 +2051,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Interview trap avoidance",
       "Conversation rescue",
-      "Observation"
+      "Observation",
+      "Pacing"
     ]
   },
   {
@@ -2065,6 +2067,7 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "5 minutes",
     "skillsTested": [
       "Curiosity",
+      "Concise sharing",
       "Boundary & time awareness",
       "Graceful exit"
     ]
@@ -2082,7 +2085,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Topic bridging",
       "Personal contribution",
-      "Follow-up focus"
+      "Follow-up focus",
+      "Reciprocity"
     ]
   },
   {
@@ -2098,7 +2102,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Appropriate depth",
       "Empathy without advice-giving",
-      "Boundaries"
+      "Boundaries",
+      "Recovery"
     ]
   },
   {
@@ -2114,7 +2119,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Conversation rescue",
       "Topic transition",
-      "Low pressure"
+      "Low pressure",
+      "Graceful exit"
     ]
   },
   {
@@ -2130,7 +2136,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Reciprocity",
       "Callbacks",
-      "Balanced flow"
+      "Balanced flow",
+      "Depth"
     ]
   },
   {
@@ -2146,7 +2153,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Availability check",
       "Respecting boundaries",
-      "Graceful exit"
+      "Graceful exit",
+      "Recovery"
     ]
   },
   {
@@ -2162,7 +2170,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Reading cues",
       "Tentative checking",
-      "Reflection"
+      "Reflection",
+      "Recovery"
     ]
   },
   {
@@ -2178,7 +2187,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "skillsTested": [
       "Minimizing cues",
       "Validation",
-      "Openness"
+      "Openness",
+      "Recovery"
     ]
   },
   {
@@ -2190,9 +2200,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "characterName": "Vikram",
     "characterSummary": "Teammate juggling three launches this quarter",
     "personality": "Dedicated, hates complaining",
-    "availableTime": "3 minutes",
+    "availableTime": "5 minutes",
     "skillsTested": [
       "Support matching",
+      "Shifting needs",
       "Time awareness"
     ]
   },
@@ -2208,7 +2219,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "10 minutes",
     "skillsTested": [
       "Mixed emotions",
-      "Tentative naming"
+      "Tentative naming",
+      "Active listening"
     ]
   },
   {
@@ -2223,7 +2235,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "8 minutes",
     "skillsTested": [
       "Empathy without silver-lining",
-      "Support matching"
+      "Support matching",
+      "Recovery"
     ]
   },
   {
@@ -2238,7 +2251,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "6 minutes",
     "skillsTested": [
       "Validation without agreement",
-      "Boundaries"
+      "Boundaries",
+      "De-escalation"
     ]
   },
   {
@@ -2253,7 +2267,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "5 minutes",
     "skillsTested": [
       "Active-constructive listening",
-      "Positive cues"
+      "Positive cues",
+      "Avoiding hijacking"
     ]
   },
   {
@@ -2261,14 +2276,15 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "moduleId": "module-02",
     "code": "2H",
     "title": "Private Matter",
-    "location": "Crowded office elevator",
+    "location": "Crowded office elevator → hallway",
     "characterName": "Neha",
     "characterSummary": "Teammate carrying personal stress in a public space",
     "personality": "Private at work",
-    "availableTime": "1 minute",
+    "availableTime": "2 minutes",
     "skillsTested": [
       "Reading the room",
-      "Privacy"
+      "Privacy",
+      "Follow-up timing"
     ]
   },
   {
@@ -2283,7 +2299,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "4 minutes",
     "skillsTested": [
       "Tentative naming",
-      "Accepting corrections"
+      "Accepting corrections",
+      "Curiosity"
     ]
   },
   {
@@ -2298,7 +2315,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "2 minutes",
     "skillsTested": [
       "Reading the room",
-      "Respecting boundaries"
+      "Respecting boundaries",
+      "Recovery"
     ]
   },
   {
@@ -2313,7 +2331,8 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "availableTime": "5 minutes",
     "skillsTested": [
       "Support matching",
-      "Practical clarity"
+      "Practical clarity",
+      "Autonomy"
     ]
   },
   {
@@ -2321,14 +2340,15 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
     "moduleId": "module-02",
     "code": "2L",
     "title": "Personal Boundary",
-    "location": "Text / quick hallway chat",
+    "location": "Hallway chat",
     "characterName": "Kabir",
     "characterSummary": "Friend asking for a favour you cannot take on",
     "personality": "Stressed, tends to lean on close friends",
     "availableTime": "4 minutes",
     "skillsTested": [
       "Validation without agreement",
-      "Maintaining boundaries"
+      "Maintaining boundaries",
+      "Recovery"
     ]
   }
 ];

@@ -4,13 +4,18 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Collapse,
   Paper,
   Stack,
+  TextField,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
 import ReplayIcon from '@mui/icons-material/Replay';
+import CompareArrowsOutlinedIcon from '@mui/icons-material/CompareArrowsOutlined';
+import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   getMasteryCodeForModule,
@@ -21,19 +26,26 @@ import {
 import { loadMasteryScenariosByModule } from '../../content/contentLoader';
 import { useTrainingData } from '../../app/useTrainingData';
 import { recordExerciseAttempt } from '../../database/repositories/trainingRepo';
-import type { MasteryScenario, MasteryScenarioChoice } from '../../types/content';
+import type {
+  MasteryScenario,
+  MasteryScenarioChoice,
+  ScenarioState,
+} from '../../types/content';
+import {
+  applyScenarioStateEffects,
+  createInitialScenarioState,
+  evaluateMasteryDebrief,
+  getAvailableChoices,
+  getMasteryProgressLabel,
+  type MasteryTurnLog,
+} from '../../engine/masterySimulation';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
 import { HiddenPerspectivePanel } from '../../components/HiddenPerspectivePanel';
-
-interface TurnLog {
-  speaker: string;
-  text: string;
-  choice?: MasteryScenarioChoice;
-}
 
 export function MasteryScreen() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const { exerciseAttempts, isLoaded } = useTrainingData();
   const requestedModuleId = searchParams.get('module');
   const activeModule =
@@ -52,7 +64,15 @@ export function MasteryScreen() {
 
   const [activeScenario, setActiveScenario] = useState<MasteryScenario | null>(null);
   const [nodeId, setNodeId] = useState<string>('');
-  const [history, setHistory] = useState<TurnLog[]>([]);
+  const [scenarioState, setScenarioState] = useState<ScenarioState>({});
+  const [attemptSeed, setAttemptSeed] = useState<string>('');
+  const [history, setHistory] = useState<MasteryTurnLog[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showDraftBox, setShowDraftBox] = useState(false);
+  const [draftText, setDraftText] = useState('');
+  const [exploredTurnIdx, setExploredTurnIdx] = useState<number | null>(null);
+  const recordedEndRef = useRef(false);
+  const latestNodeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const reqId = ++loadReqRef.current;
@@ -71,6 +91,15 @@ export function MasteryScreen() {
       });
   }, [selectedModuleId, retryCount]);
 
+  useEffect(() => {
+    if (activeScenario && latestNodeRef.current && typeof latestNodeRef.current.scrollIntoView === 'function') {
+      latestNodeRef.current.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'nearest',
+      });
+    }
+  }, [activeScenario, nodeId, prefersReducedMotion]);
+
   const filteredScenarios = loadedScenarios ?? [];
 
   const completedIds = useMemo(() => {
@@ -87,7 +116,14 @@ export function MasteryScreen() {
   const startScenario = (sc: MasteryScenario) => {
     setActiveScenario(sc);
     setNodeId(sc.startNodeId);
+    setScenarioState(createInitialScenarioState(sc));
+    setAttemptSeed(`${sc.id}-${Date.now()}`);
     setHistory([]);
+    setIsSubmitting(false);
+    setShowDraftBox(false);
+    setDraftText('');
+    setExploredTurnIdx(null);
+    recordedEndRef.current = false;
   };
 
   if (loadError) {
@@ -211,39 +247,56 @@ export function MasteryScreen() {
   const node = activeScenario.nodes[nodeId];
 
   const handleSelectChoice = async (ch: MasteryScenarioChoice) => {
-    const nextHistory: TurnLog[] = [
+    if (isSubmitting || !node) return;
+    setIsSubmitting(true);
+
+    const nextState = applyScenarioStateEffects(scenarioState, ch.stateEffects);
+    const nextHistory: MasteryTurnLog[] = [
       ...history,
-      { speaker: node.speaker, text: node.text },
-      { speaker: 'You', text: ch.text, choice: ch },
+      {
+        nodeId: node.id,
+        speaker: node.speaker,
+        text: node.text,
+        contextEvent: node.contextEvent,
+      },
+      {
+        nodeId: node.id,
+        speaker: 'You',
+        text: ch.text,
+        choice: ch,
+        stateSnapshot: scenarioState,
+      },
     ];
     setHistory(nextHistory);
+    setScenarioState(nextState);
+    setDraftText('');
+    setShowDraftBox(false);
 
     if (ch.nextNodeId) {
       const nextNode = activeScenario.nodes[ch.nextNodeId];
       setNodeId(ch.nextNodeId);
 
-      if (nextNode?.isEnd) {
-        const userChoices = nextHistory.filter((h) => h.choice).map((h) => h.choice!);
-        const hadMissed = userChoices.some((c) => c.quality === 'missed');
+      if (nextNode?.isEnd && !recordedEndRef.current) {
+        recordedEndRef.current = true;
+        const debrief = evaluateMasteryDebrief(activeScenario, nextHistory, nextNode);
         await recordExerciseAttempt({
           id: `mastery-${activeScenario.id}-${Date.now()}`,
           sessionId: `mastery-${activeScenario.id}`,
           exerciseId: activeScenario.id,
           exerciseType: 'branching-conversation',
           isObjective: false,
-          isCorrect: !hadMissed,
+          isCorrect: !debrief.hadMissed,
           selfAssessed: true,
-          markedDifficult: hadMissed,
+          markedDifficult: debrief.hadMissed,
           createdAt: Date.now(),
         });
       }
     }
+    setIsSubmitting(false);
   };
 
   if (node?.isEnd) {
-    const userTurns = history.filter((h) => h.choice);
-    const strongest = userTurns.find((t) => t.choice?.quality === 'strong');
-    const missed = userTurns.find((t) => t.choice?.quality !== 'strong');
+    const debrief = evaluateMasteryDebrief(activeScenario, history, node);
 
     return (
       <Stack spacing={3}>
@@ -268,6 +321,9 @@ export function MasteryScreen() {
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                 {node.endOutcome}
               </Typography>
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                {debrief.overallObservation}
+              </Typography>
             </Box>
 
             <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'surfaceRecessed' }}>
@@ -282,19 +338,19 @@ export function MasteryScreen() {
               </Typography>
             </Box>
 
-            {strongest && (
+            {debrief.strongestMoment && (
               <FeedbackBanner
                 tone="positive"
-                title={`Strongest moment · ${strongest.choice?.skillTag}`}
-                body={`You said: “${strongest.text}” — ${strongest.choice?.strengthNote ?? 'Well calibrated for the moment.'}`}
+                title={`Strongest moment · ${debrief.strongestMoment.skillTag}`}
+                body={`In response to “${debrief.strongestMoment.promptText}”, you said: “${debrief.strongestMoment.responseText}” — ${debrief.strongestMoment.reason}${debrief.strongestMoment.consequence ? ` (${debrief.strongestMoment.consequence})` : ''}`}
               />
             )}
 
-            {missed ? (
+            {debrief.improvementOpportunity ? (
               <FeedbackBanner
                 tone="coaching"
-                title={`Key opportunity · ${missed.choice?.skillTag}`}
-                body={`${missed.choice?.missedNote ?? ''}${missed.choice?.alternativeText ? ` Alternative: “${missed.choice.alternativeText}”` : ''}`}
+                title={`Improvement opportunity · ${debrief.improvementOpportunity.skillTag}`}
+                body={`You said: “${debrief.improvementOpportunity.responseText}” — ${debrief.improvementOpportunity.limitation}${debrief.improvementOpportunity.alternative ? ` Alternative approach: “${debrief.improvementOpportunity.alternative}”` : ''}`}
               />
             ) : (
               <FeedbackBanner
@@ -304,27 +360,144 @@ export function MasteryScreen() {
               />
             )}
 
+            {debrief.adaptationAndRecovery && (
+              <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  Adaptation & recovery
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {debrief.adaptationAndRecovery}
+                </Typography>
+              </Box>
+            )}
+
+            {debrief.observedSkills.length > 0 && (
+              <Box>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                  Skills observed in this conversation
+                </Typography>
+                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                  {debrief.observedSkills.map((sk) => (
+                    <Chip
+                      key={sk.skillTag}
+                      size="small"
+                      label={`${sk.skillTag} · ${sk.status}`}
+                      color={sk.status === 'Demonstrated' ? 'primary' : 'default'}
+                      variant={sk.status === 'Demonstrated' ? 'filled' : 'outlined'}
+                    />
+                  ))}
+                </Stack>
+              </Box>
+            )}
+
             <Box>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
-                Conversation transcript
+                Conversation transcript & response exploration
               </Typography>
               <Stack spacing={1}>
-                {history.map((h, i) => (
-                  <Box
-                    key={i}
-                    sx={{
-                      p: 1.5,
-                      borderRadius: 2,
-                      bgcolor: h.speaker === 'You' ? 'primarySoft' : 'surfaceRecessed',
-                    }}
-                  >
-                    <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                      {h.speaker}
-                      {h.choice ? ` · ${h.choice.skillTag}` : ''}
-                    </Typography>
-                    <Typography variant="body2">“{h.text}”</Typography>
-                  </Box>
-                ))}
+                {history.map((h, i) => {
+                  const sourceNode = h.speaker === 'You' ? activeScenario.nodes[h.nodeId] : undefined;
+                  const alternatives =
+                    sourceNode?.choices?.filter(
+                      (c) =>
+                        c.id !== h.choice?.id &&
+                        (!c.conditions ||
+                          c.conditions.every((cond) => {
+                            const val = (h.stateSnapshot ?? {})[cond.key];
+                            if (cond.equals !== undefined && val !== cond.equals) return false;
+                            if (cond.notEquals !== undefined && val === cond.notEquals) return false;
+                            return true;
+                          })),
+                    ) ?? [];
+                  const isExploring = exploredTurnIdx === i;
+
+                  return (
+                    <Box
+                      key={i}
+                      sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        bgcolor: h.speaker === 'You' ? 'primarySoft' : 'surfaceRecessed',
+                      }}
+                    >
+                      {h.contextEvent && (
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{ display: 'block', fontStyle: 'italic', mb: 0.5 }}
+                        >
+                          {h.contextEvent}
+                        </Typography>
+                      )}
+                      <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        flexWrap="wrap"
+                        gap={0.5}
+                      >
+                        <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                          {h.speaker}
+                          {h.choice ? ` · ${h.choice.skillTag}` : ''}
+                        </Typography>
+                        {h.speaker === 'You' && alternatives.length > 0 && (
+                          <Button
+                            size="small"
+                            startIcon={<CompareArrowsOutlinedIcon />}
+                            onClick={() => setExploredTurnIdx(isExploring ? null : i)}
+                            sx={{ py: 0, minHeight: 28, fontSize: '0.75rem' }}
+                          >
+                            {isExploring ? 'Hide alternatives' : 'Explore another response'}
+                          </Button>
+                        )}
+                      </Stack>
+                      <Typography variant="body2">“{h.text}”</Typography>
+
+                      {isExploring && alternatives.length > 0 && (
+                        <Box
+                          sx={{
+                            mt: 1.25,
+                            p: 1.25,
+                            borderRadius: 1.5,
+                            bgcolor: 'background.paper',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                          }}
+                        >
+                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+                            Exploratory preview (does not alter your recorded attempt):
+                          </Typography>
+                          <Stack spacing={1}>
+                            {alternatives.map((alt) => {
+                              const nextPreview = alt.nextNodeId
+                                ? activeScenario.nodes[alt.nextNodeId]
+                                : undefined;
+                              return (
+                                <Box key={alt.id}>
+                                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                    “{alt.text}”
+                                  </Typography>
+                                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                    {alt.skillTag}: {alt.strengthNote ?? alt.missedNote ?? ''}
+                                  </Typography>
+                                  {nextPreview && (
+                                    <Typography
+                                      variant="caption"
+                                      color="primary.main"
+                                      sx={{ display: 'block', mt: 0.25 }}
+                                    >
+                                      {nextPreview.speaker} would reply: “{nextPreview.text}”
+                                    </Typography>
+                                  )}
+                                </Box>
+                              );
+                            })}
+                          </Stack>
+                        </Box>
+                      )}
+                    </Box>
+                  );
+                })}
               </Stack>
             </Box>
 
@@ -341,16 +514,23 @@ export function MasteryScreen() {
                 variant="outlined"
                 startIcon={<ReplayIcon />}
                 onClick={() => startScenario(activeScenario)}
-                sx={{ flex: 1 }}
+                sx={{ flex: 1, minWidth: 160 }}
               >
                 Replay scenario
               </Button>
               <Button
                 variant="contained"
                 onClick={() => setActiveScenario(null)}
-                sx={{ flex: 1 }}
+                sx={{ flex: 1, minWidth: 160 }}
               >
                 Try another scenario
+              </Button>
+              <Button
+                variant="text"
+                onClick={() => navigate(`/practice?module=${activeModule.id}`)}
+                sx={{ flexBasis: { xs: '100%', sm: 'auto' } }}
+              >
+                Practise Module {activeModule.number}
               </Button>
             </Stack>
           </Stack>
@@ -358,6 +538,10 @@ export function MasteryScreen() {
       </Stack>
     );
   }
+
+  const availableChoices = node ? getAvailableChoices(node, scenarioState, attemptSeed) : [];
+  const turnCount = history.filter((h) => h.speaker === 'You').length;
+  const progressLabel = node ? getMasteryProgressLabel(node, turnCount) : '';
 
   return (
     <Box sx={{ maxWidth: 680, mx: 'auto', py: 2 }}>
@@ -369,7 +553,10 @@ export function MasteryScreen() {
         >
           Exit scenario
         </Button>
-        <Chip size="small" label={activeScenario.code} />
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Chip size="small" label={progressLabel} variant="outlined" />
+          <Chip size="small" label={activeScenario.code} />
+        </Stack>
       </Stack>
 
       <Paper sx={{ p: { xs: 2.25, sm: 3 } }}>
@@ -398,6 +585,15 @@ export function MasteryScreen() {
                     bgcolor: h.speaker === 'You' ? 'primarySoft' : 'surfaceRecessed',
                   }}
                 >
+                  {h.contextEvent && (
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ display: 'block', fontStyle: 'italic', mb: 0.25 }}
+                    >
+                      {h.contextEvent}
+                    </Typography>
+                  )}
                   <Typography variant="caption" sx={{ fontWeight: 700 }}>
                     {h.speaker}
                   </Typography>
@@ -407,7 +603,25 @@ export function MasteryScreen() {
             </Stack>
           )}
 
+          {node?.contextEvent && (
+            <Box
+              sx={{
+                px: 1.75,
+                py: 1,
+                borderRadius: 1.5,
+                bgcolor: 'accentWarmSoft',
+                color: 'text.primary',
+              }}
+            >
+              <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                {node.contextEvent}
+              </Typography>
+            </Box>
+          )}
+
           <Box
+            ref={latestNodeRef}
+            aria-live="polite"
             sx={{
               bgcolor: 'surfaceRecessed',
               borderRadius: '18px 18px 18px 4px',
@@ -417,7 +631,7 @@ export function MasteryScreen() {
             }}
           >
             <Typography variant="caption" color="primary.main" sx={{ fontWeight: 700 }}>
-              {node.speaker.toUpperCase()}
+              {node?.speaker.toUpperCase()}
             </Typography>
             <Typography
               variant="body1"
@@ -428,19 +642,49 @@ export function MasteryScreen() {
                 mt: 0.25,
               }}
             >
-              “{node.text}”
+              “{node?.text}”
             </Typography>
+          </Box>
+
+          <Box>
+            <Button
+              size="small"
+              startIcon={<EditNoteOutlinedIcon />}
+              color="inherit"
+              onClick={() => setShowDraftBox((v) => !v)}
+              sx={{ px: 0.5, color: 'text.secondary' }}
+            >
+              {showDraftBox ? 'Hide personal draft' : 'Draft your own response first (optional)'}
+            </Button>
+            <Collapse in={showDraftBox}>
+              <Box sx={{ mt: 1 }}>
+                <TextField
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  size="small"
+                  label="How would you respond in your own words?"
+                  value={draftText}
+                  onChange={(e) => setDraftText(e.target.value)}
+                  placeholder="Optional thinking space before choosing the closest approach below…"
+                />
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                  Personal thinking space — select the authored response below that best matches your approach to continue.
+                </Typography>
+              </Box>
+            </Collapse>
           </Box>
 
           <Stack spacing={1.25}>
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
               How do you respond?
             </Typography>
-            {node.choices?.map((ch) => (
+            {availableChoices.map((ch) => (
               <Button
                 key={ch.id}
                 variant="outlined"
                 color="inherit"
+                disabled={isSubmitting}
                 onClick={() => void handleSelectChoice(ch)}
                 sx={{
                   justifyContent: 'flex-start',
@@ -448,6 +692,8 @@ export function MasteryScreen() {
                   py: 1.4,
                   px: 2,
                   borderColor: 'divider',
+                  whiteSpace: 'normal',
+                  lineHeight: 1.45,
                 }}
               >
                 {ch.text}

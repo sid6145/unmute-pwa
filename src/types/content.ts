@@ -544,6 +544,29 @@ export interface LessonDefinition {
   challenges: RealWorldChallenge[];
 }
 
+export type ScenarioStateValue = string | boolean | number;
+export type ScenarioState = Record<string, ScenarioStateValue>;
+
+export interface ScenarioCondition {
+  key: string;
+  equals?: ScenarioStateValue;
+  notEquals?: ScenarioStateValue;
+}
+
+export interface ScenarioStateEffect {
+  key: string;
+  value: ScenarioStateValue;
+}
+
+export type MasteryEndingCategory =
+  | 'meaningful-connection'
+  | 'respectful-disengagement'
+  | 'successful-recovery'
+  | 'appropriate-support'
+  | 'unresolved-respectful'
+  | 'missed-opportunity'
+  | 'boundary-ignored';
+
 export interface MasteryScenarioChoice {
   id: string;
   text: string;
@@ -552,6 +575,12 @@ export interface MasteryScenarioChoice {
   strengthNote?: string;
   missedNote?: string;
   alternativeText?: string;
+  consequenceNote?: string;
+  conditions?: ScenarioCondition[];
+  stateEffects?: ScenarioStateEffect[];
+  isRecovery?: boolean;
+  isBoundaryRespect?: boolean;
+  shuffleable?: boolean;
   nextNodeId: string | null;
 }
 
@@ -559,8 +588,11 @@ export interface MasteryScenarioNode {
   id: string;
   speaker: string;
   text: string;
+  contextEvent?: string;
   isEnd?: boolean;
   endOutcome?: string;
+  endingCategory?: MasteryEndingCategory;
+  debriefNote?: string;
   choices?: MasteryScenarioChoice[];
 }
 
@@ -575,6 +607,10 @@ export interface MasteryScenario {
   personality: string;
   availableTime: string;
   startNodeId: string;
+  initialState?: ScenarioState;
+  learningObjectives?: string[];
+  allowIndependentDraft?: boolean;
+  contentVersion?: number;
   nodes: Record<string, MasteryScenarioNode>;
   skillsTested: string[];
   hiddenPerspective?: HiddenPerspectiveReveal;

@@ -278,6 +278,7 @@ test.describe('UNMUTE Critical Flows', () => {
     await page.getByRole('button', { name: /Welcome to Mumbai/i }).click();
     await page.getByRole('button', { name: /fresh start/i }).click();
     await page.getByRole('button', { name: /outgrowing a comfortable spot/i }).click();
+    await page.getByRole('button', { name: /first-month plan/i }).click();
 
     await expect(page.getByText(/Post-Conversation Debrief/i)).toBeVisible();
     await expect(page.getByText(/Strongest moment/i)).toBeVisible();
@@ -333,6 +334,7 @@ test.describe('UNMUTE Critical Flows', () => {
     await page.getByRole('button', { name: 'Enter conversation' }).first().click();
     await page.getByRole('button', { name: /louder than where your head is at/i }).click();
     await page.getByRole('button', { name: /mourning the hands-on work/i }).click();
+    await page.getByRole('button', { name: /No speech needed here/i }).click();
     await expect(page.getByText(/Post-Conversation Debrief/i)).toBeVisible();
     await expect(page.getByText('The Hidden Perspective').first()).toBeVisible();
     await page.screenshot({ path: path.join(ARTIFACT_SCRATCH, 'lesson-2-7-debrief.png') });
