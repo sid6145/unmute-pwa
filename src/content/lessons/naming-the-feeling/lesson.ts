@@ -23,8 +23,8 @@ export const NAMING_THE_FEELING_LESSON: LessonDefinition = {
     'Tentatively naming a possible emotion ("Sounds like it might be a bit bittersweet") helps people feel understood when they are still sorting out what they feel—as long as you hold the label lightly and let them correct or refine it.',
   thresholds: {
     theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 3,
-    guidedOpenEndedAttemptsRequired: 2,
+    guidedObjectiveAttemptsRequired: 0,
+    guidedOpenEndedAttemptsRequired: 3,
   },
   sources: [
     {

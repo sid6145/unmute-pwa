@@ -46,10 +46,10 @@ const OBSTACLE_OPTIONS: Array<{ value: ReflectionObstacle; label: string }> = [
 export function ReflectionsScreen({ startOpen = false }: { startOpen?: boolean }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { lesson, reflections } = useTrainingData();
+  const { modules, allLessons, allChallenges, lesson, reflections } = useTrainingData();
 
   const initialChallengeId =
-    searchParams.get('challengeId') ?? lesson.challenges[0].id;
+    searchParams.get('challengeId') ?? allChallenges[0]?.id ?? '';
 
   const [showForm, setShowForm] = useState(startOpen);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -89,10 +89,11 @@ export function ReflectionsScreen({ startOpen = false }: { startOpen?: boolean }
 
   const handleSave = async () => {
     const now = Date.now();
+    const matchedChallenge = allChallenges.find((c) => c.id === challengeId);
     await saveReflection({
       id: editingId ?? `refl-${now}`,
       challengeId,
-      lessonId: lesson.id,
+      lessonId: matchedChallenge?.lessonId ?? lesson.id,
       whatHappened: whatHappened.trim(),
       detailNoticed: detailNoticed.trim(),
       responseUsed: responseUsed.trim(),
@@ -148,11 +149,15 @@ export function ReflectionsScreen({ startOpen = false }: { startOpen?: boolean }
                 value={challengeId}
                 onChange={(e) => setChallengeId(e.target.value)}
               >
-                {lesson.challenges.map((ch) => (
-                  <MenuItem key={ch.id} value={ch.id}>
-                    {ch.order}. {ch.title}
-                  </MenuItem>
-                ))}
+                {allChallenges.map((ch) => {
+                  const chLesson = allLessons.find((l) => l.id === ch.lessonId);
+                  return (
+                    <MenuItem key={ch.id} value={ch.id}>
+                      {chLesson?.lessonNumber ? `${chLesson.lessonNumber} · ` : ''}
+                      {ch.order}. {ch.title}
+                    </MenuItem>
+                  );
+                })}
               </Select>
             </FormControl>
 
@@ -250,7 +255,9 @@ export function ReflectionsScreen({ startOpen = false }: { startOpen?: boolean }
       ) : (
         <Stack spacing={2}>
           {reflections.map((rec) => {
-            const ch = lesson.challenges.find((c) => c.id === rec.challengeId);
+            const ch = allChallenges.find((c) => c.id === rec.challengeId);
+            const chLesson = allLessons.find((l) => l.id === (ch?.lessonId ?? rec.lessonId));
+            const chModule = modules.find((m) => m.id === (chLesson?.moduleId ?? 'module-01'));
             const recGuidance = getReflectionGuidance(rec.selectedObstacle);
             return (
               <Paper key={rec.id} sx={{ p: { xs: 2, sm: 2.5 } }}>
@@ -259,9 +266,22 @@ export function ReflectionsScreen({ startOpen = false }: { startOpen?: boolean }
                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
                       <Chip
                         size="small"
-                        label={ch ? `${ch.order}. ${ch.shortLabel}` : 'Challenge'}
+                        label={
+                          ch
+                            ? `${chLesson?.lessonNumber ? `${chLesson.lessonNumber} · ` : ''}${ch.shortLabel}`
+                            : chLesson
+                              ? `${chLesson.lessonNumber ?? ''} ${chLesson.title}`.trim()
+                              : 'Challenge'
+                        }
                         sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700 }}
                       />
+                      {chModule && (
+                        <Chip
+                          size="small"
+                          label={`Module ${chModule.number}`}
+                          sx={{ bgcolor: 'surfaceRecessed' }}
+                        />
+                      )}
                       <Chip
                         size="small"
                         label={DIFFICULTY_LABELS[rec.difficultyRating]}

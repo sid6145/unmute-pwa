@@ -23,8 +23,8 @@ export const READING_BETWEEN_LINES_LESSON: LessonDefinition = {
     'Indirect cues—like unexpected reactions, minimizing language, or shifts in enthusiasm—can point to several different experiences. Treating your first impression as a hypothesis to check rather than a certainty helps you stay curious and avoid perspective mistaking.',
   thresholds: {
     theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 3,
-    guidedOpenEndedAttemptsRequired: 2,
+    guidedObjectiveAttemptsRequired: 0,
+    guidedOpenEndedAttemptsRequired: 3,
   },
   sources: [
     {

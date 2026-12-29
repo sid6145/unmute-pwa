@@ -22,6 +22,12 @@ export const FOLLOW_UP_QUESTIONS_LESSON: LessonDefinition = {
   difficulty: 'Beginner',
   learningObjective:
     'Recognise details in another person’s response and use them to formulate relevant, thoughtful follow-up questions—while knowing when to share, switch topics, or give someone space.',
+  evaluationCriteria: [
+    'Did my response relate to something the person actually said?',
+    'Did I explore a meaningful conversational detail?',
+    'Did my question or comment sound natural?',
+    'Did I respect the context and personal boundaries?',
+  ],
   thresholds: {
     theoryStagesRequired: 5,
     guidedObjectiveAttemptsRequired: 10,

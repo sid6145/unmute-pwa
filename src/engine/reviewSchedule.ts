@@ -11,12 +11,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function computeNextReviewState(
   existing: ExerciseReviewStateRecord | undefined,
   outcome: {
+    exerciseId?: string;
     isObjective: boolean;
     isCorrect: boolean | null;
     markedDifficult: boolean;
     now?: number;
   },
 ): ExerciseReviewStateRecord {
+  const resolvedExerciseId = (outcome.exerciseId ?? existing?.exerciseId ?? '').trim();
+  if (!resolvedExerciseId) {
+    throw new Error('Cannot compute review state without a non-empty exerciseId.');
+  }
+
   const now = outcome.now ?? Date.now();
   const prevIndex = existing?.intervalIndex ?? 0;
 
@@ -38,7 +44,7 @@ export function computeNextReviewState(
 
   const days = DEFAULT_REVIEW_INTERVAL_DAYS[nextIndex];
   return {
-    exerciseId: existing?.exerciseId ?? '',
+    exerciseId: resolvedExerciseId,
     intervalIndex: nextIndex,
     nextReviewAt: now + days * DAY_MS,
     lastPractisedAt: now,

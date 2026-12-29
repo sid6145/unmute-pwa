@@ -23,8 +23,8 @@ export const INTERVIEW_TRAP_LESSON: LessonDefinition = {
   keyTakeaway:
     'Questions are only half of a conversation. Acknowledge → Share → Ask is a flexible menu—not a rigid checklist. Sometimes the best response is a warm observation or acknowledgment with no question at all.',
   thresholds: {
-    theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 4,
+    theoryStagesRequired: 2,
+    guidedObjectiveAttemptsRequired: 3,
     guidedOpenEndedAttemptsRequired: 2,
   },
   sources: [
@@ -159,18 +159,18 @@ export const INTERVIEW_TRAP_LESSON: LessonDefinition = {
       prompt: 'Notice how every user turn was a bare question. Which response restores warmth and balance?',
       options: [
         {
-          id: 'a',
-          text: 'Six months is solid commitment—I tried chords once and my fingers gave up in a week! What’s been the most fun song to play so far?',
-          moveLabel: 'Acknowledge + Share + Ask',
-          isBalanced: true,
-          explanation: 'Reacting warmly and sharing a quick, relatable detail makes the exchange feel mutual.',
-        },
-        {
           id: 'b',
-          text: 'How much did the weekend classes cost?',
+          text: 'How much do weekend classes usually cost, and where did you find a teacher?',
           moveLabel: 'Question',
           isBalanced: false,
           explanation: 'Continues the Q&A interrogation without reacting to anything he shared.',
+        },
+        {
+          id: 'a',
+          text: 'Six months is real progress—my fingers gave up after a week! What song has been most fun so far?',
+          moveLabel: 'Acknowledge + Share + Ask',
+          isBalanced: true,
+          explanation: 'Reacting warmly and sharing a quick, relatable detail makes the exchange feel mutual.',
         },
         {
           id: 'c',
@@ -231,25 +231,25 @@ export const INTERVIEW_TRAP_LESSON: LessonDefinition = {
       prompt: 'Which response keeps the conversation inviting WITHOUT asking a question?',
       options: [
         {
-          id: 'a',
-          text: 'Finishing a 700-page book feels like a real accomplishment—especially when it’s been sitting on your shelf that long.',
-          moveLabel: 'Observation + Acknowledgment',
-          isBalanced: true,
-          explanation: 'Validates his win and naturally invites him to say what he thought of the ending.',
-        },
-        {
-          id: 'b',
-          text: 'Cool.',
-          moveLabel: 'Minimal',
-          isBalanced: false,
-          explanation: 'Too flat—gives him nothing to bounce off.',
-        },
-        {
           id: 'c',
-          text: 'Which book was it and how long did it take?',
+          text: 'Which book was it, and how many hours a day did it take to finish?',
           moveLabel: 'Question',
           isBalanced: false,
           explanation: 'Fine, though this exercise practises responding warmly without a question.',
+        },
+        {
+          id: 'b',
+          text: 'I could never get through 700 pages, honestly.',
+          moveLabel: 'Self-focused deflection',
+          isBalanced: false,
+          explanation: 'Turns attention back to your reading habits instead of his win.',
+        },
+        {
+          id: 'a',
+          text: 'Finishing a 700-page book is a real win after putting it off for a year.',
+          moveLabel: 'Observation + Acknowledgment',
+          isBalanced: true,
+          explanation: 'Validates his win and naturally invites him to say what he thought of the ending.',
         },
       ],
       coachingNote: 'Thoughtful observations prove you don’t always need a question mark to keep a chat alive.',

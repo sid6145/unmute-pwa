@@ -39,7 +39,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import type { ThemePreference } from '../../types/persistence';
 
 export function SettingsScreen() {
-  const { lesson, preferences } = useTrainingData();
+  const { modules, allLessons, allUniqueSources, preferences } = useTrainingData();
   const { offlineReady, cachedAssetCount, isOnline, installPrompt, isStandalone } =
     usePwaStore();
 
@@ -350,13 +350,16 @@ export function SettingsScreen() {
           Source library & data reset
         </Typography>
         <Stack spacing={1.5} sx={{ mb: 2.5 }}>
-          {lesson.sources.map((src) => (
-            <Box key={src.id} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'surfaceRecessed' }}>
+          {allUniqueSources.map((src) => (
+            <Box key={`${src.id}-${src.title}`} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'surfaceRecessed' }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
                 {src.title}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                 {src.authorsOrCreator} ({src.year}){src.doi ? ` · DOI: ${src.doi}` : ''}
+              </Typography>
+              <Typography variant="caption" color="primary.main" sx={{ fontWeight: 600 }}>
+                Used in: {src.lessonLabels.join(' · ')}
               </Typography>
             </Box>
           ))}
@@ -380,7 +383,7 @@ export function SettingsScreen() {
         </Stack>
 
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-          UNMUTE v{APP_VERSION} · Lesson content v{lesson.version}
+          UNMUTE v{APP_VERSION} · {modules.length} modules · {allLessons.length} lessons
         </Typography>
       </Paper>
 

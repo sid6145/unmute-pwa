@@ -1,4 +1,16 @@
-import type { LessonDefinition } from '../types/content';
+import type {
+  LessonDefinition,
+  LessonMetadata,
+  MasteryScenario,
+  MasteryScenarioMetadata,
+  ModuleDefinition,
+} from '../types/content';
+
+export type ProgressionLessonInput = LessonDefinition | LessonMetadata;
+
+function getLessonStageCount(lesson: ProgressionLessonInput): number {
+  return 'stageCount' in lesson ? lesson.stageCount : lesson.stages.length;
+}
 import type {
   ChallengeProgressRecord,
   DailyActivityRecord,
@@ -47,7 +59,7 @@ export interface ProgressionSummary {
 }
 
 export function computeLessonState(params: {
-  lesson: LessonDefinition;
+  lesson: ProgressionLessonInput;
   lessonProgress?: LessonProgressRecord;
   attempts: ExerciseAttemptRecord[];
   challenges: ChallengeProgressRecord[];
@@ -56,16 +68,27 @@ export function computeLessonState(params: {
   const { lesson, lessonProgress, attempts, challenges, reflections } = params;
 
   const theoryComplete =
+    getLessonStageCount(lesson) > 0 &&
     (lessonProgress?.completedStageIds.length ?? 0) >= lesson.thresholds.theoryStagesRequired;
 
-  const objectiveAttempts = attempts.filter((a) => a.isObjective).length;
-  const openEndedAttempts = attempts.filter(
-    (a) => a.exerciseType === 'open-ended' || a.exerciseType === 'rapid-fire',
-  ).length;
+  const lessonExerciseIds = new Set(lesson.exercises.map((e) => e.id));
+  const lessonAttempts = attempts.filter((a) => lessonExerciseIds.has(a.exerciseId));
+
+  const uniqueObjectiveCount = new Set(
+    lessonAttempts.filter((a) => a.isObjective).map((a) => a.exerciseId),
+  ).size;
+  const uniqueInteractiveCount = new Set(
+    lessonAttempts
+      .filter(
+        (a) => a.selfAssessed || a.exerciseType === 'open-ended' || a.exerciseType === 'rapid-fire',
+      )
+      .map((a) => a.exerciseId),
+  ).size;
 
   const guidedComplete =
-    objectiveAttempts >= lesson.thresholds.guidedObjectiveAttemptsRequired &&
-    openEndedAttempts >= lesson.thresholds.guidedOpenEndedAttemptsRequired;
+    lesson.exercises.length > 0 &&
+    uniqueObjectiveCount >= lesson.thresholds.guidedObjectiveAttemptsRequired &&
+    uniqueInteractiveCount >= lesson.thresholds.guidedOpenEndedAttemptsRequired;
 
   const hasAttemptedChallenge = challenges.some(
     (c) => c.attemptsCount > 0 || c.status === 'attempted' || c.status === 'completed',
@@ -92,7 +115,7 @@ export function computeLessonState(params: {
 }
 
 export function buildProgressionSummary(params: {
-  lesson: LessonDefinition;
+  lesson: ProgressionLessonInput;
   lessonProgress?: LessonProgressRecord;
   attempts: ExerciseAttemptRecord[];
   sessions: PracticeSessionRecord[];
@@ -104,8 +127,9 @@ export function buildProgressionSummary(params: {
     params;
 
   const theoryStagesCompleted = lessonProgress?.completedStageIds.length ?? 0;
-  const theoryStagesTotal = lesson.stages.length;
-  const isTheoryComplete = theoryStagesCompleted >= lesson.thresholds.theoryStagesRequired;
+  const theoryStagesTotal = getLessonStageCount(lesson);
+  const isTheoryComplete =
+    theoryStagesTotal > 0 && theoryStagesCompleted >= lesson.thresholds.theoryStagesRequired;
 
   const objectiveAttemptsList = attempts.filter((a) => a.isObjective);
   const objectiveCorrect = objectiveAttemptsList.filter((a) => a.isCorrect === true).length;
@@ -115,9 +139,23 @@ export function buildProgressionSummary(params: {
     (a) => a.exerciseType === 'open-ended' || a.exerciseType === 'rapid-fire',
   ).length;
 
+  const lessonExerciseIds = new Set(lesson.exercises.map((e) => e.id));
+  const lessonAttempts = attempts.filter((a) => lessonExerciseIds.has(a.exerciseId));
+  const guidedObjectiveUnique = new Set(
+    lessonAttempts.filter((a) => a.isObjective).map((a) => a.exerciseId),
+  ).size;
+  const guidedInteractiveUnique = new Set(
+    lessonAttempts
+      .filter(
+        (a) => a.selfAssessed || a.exerciseType === 'open-ended' || a.exerciseType === 'rapid-fire',
+      )
+      .map((a) => a.exerciseId),
+  ).size;
+
   const isGuidedPracticeComplete =
-    objectiveTotal >= lesson.thresholds.guidedObjectiveAttemptsRequired &&
-    openEndedAttempts >= lesson.thresholds.guidedOpenEndedAttemptsRequired;
+    lesson.exercises.length > 0 &&
+    guidedObjectiveUnique >= lesson.thresholds.guidedObjectiveAttemptsRequired &&
+    guidedInteractiveUnique >= lesson.thresholds.guidedOpenEndedAttemptsRequired;
 
   const realWorldAttempts = challenges.reduce((sum, c) => sum + c.attemptsCount, 0);
   const daysPractised = dailyActivity.filter(
@@ -133,20 +171,20 @@ export function buildProgressionSummary(params: {
   });
 
   let nextActionLabel = 'Start lesson';
-  let nextActionRoute = '/learn';
+  let nextActionRoute = `/learn/${lesson.id}`;
 
   switch (lessonState) {
     case 'not_started':
       nextActionLabel = 'Start lesson';
-      nextActionRoute = '/learn';
+      nextActionRoute = `/learn/${lesson.id}`;
       break;
     case 'learning':
       nextActionLabel = 'Continue lesson';
-      nextActionRoute = '/learn';
+      nextActionRoute = `/learn/${lesson.id}`;
       break;
     case 'guided_practice':
       nextActionLabel = objectiveTotal + openEndedAttempts > 0 ? 'Continue practice' : 'Start practice';
-      nextActionRoute = '/practice';
+      nextActionRoute = `/practice/session?lessonId=${lesson.id}&filter=mixed&reps=${Math.min(5, lesson.exercises.length)}&mode=guided`;
       break;
     case 'ready_to_apply':
       nextActionLabel = 'Attempt challenge';
@@ -282,5 +320,215 @@ export function buildProgressionSummary(params: {
     skillRank,
     achievements,
     recentInsights,
+  };
+}
+
+export interface LessonProgressSummary {
+  lesson: ProgressionLessonInput;
+  moduleId: string;
+  state: LessonState;
+  theoryStagesCompleted: number;
+  theoryStagesTotal: number;
+  isTheoryComplete: boolean;
+  guidedObjectiveUnique: number;
+  guidedObjectiveRequired: number;
+  guidedInteractiveUnique: number;
+  guidedInteractiveRequired: number;
+  isGuidedPracticeComplete: boolean;
+  isCompleted: boolean;
+  attemptsCount: number;
+  updatedAt: number;
+}
+
+export interface ModuleProgressSummary {
+  module: ModuleDefinition;
+  lessons: LessonProgressSummary[];
+  completedLessonsCount: number;
+  inProgressLessonsCount: number;
+  totalLessonsCount: number;
+  masteryCompletedCount: number;
+  masteryTotalCount: number;
+  isCompleted: boolean;
+  attemptsCount: number;
+}
+
+export interface CurriculumProgressionSummary {
+  modules: ModuleProgressSummary[];
+  lessons: LessonProgressSummary[];
+  totalLessonsCount: number;
+  completedLessonsCount: number;
+  overallLessonCompletionPct: number;
+  totalModulesCount: number;
+  completedModulesCount: number;
+  focusLesson: ProgressionLessonInput | undefined;
+}
+
+export function isLessonCompletedState(state: LessonState): boolean {
+  return state === 'ready_to_apply' || state === 'applied' || state === 'reviewing';
+}
+
+export function selectFocusLesson(
+  lessonSummaries: LessonProgressSummary[],
+): ProgressionLessonInput | undefined {
+  if (lessonSummaries.length === 0) return undefined;
+
+  // 1. Most recently updated in-progress lesson (learning or guided_practice)
+  const inProgress = lessonSummaries
+    .filter((l) => l.state === 'learning' || l.state === 'guided_practice')
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  if (inProgress.length > 0) {
+    return inProgress[0].lesson;
+  }
+
+  // 2. First not-started lesson in curriculum order
+  const nextNotStarted = lessonSummaries.find((l) => l.state === 'not_started');
+  if (nextNotStarted) {
+    return nextNotStarted.lesson;
+  }
+
+  // 3. Otherwise first lesson ready to apply / applied, or first lesson for review
+  const readyOrApplied = lessonSummaries.find(
+    (l) => l.state === 'ready_to_apply' || l.state === 'applied',
+  );
+  if (readyOrApplied) {
+    return readyOrApplied.lesson;
+  }
+
+  return lessonSummaries[0].lesson;
+}
+
+export function buildCurriculumProgression(params: {
+  modules: ModuleDefinition[];
+  lessons: ProgressionLessonInput[];
+  masteryScenarios: Array<MasteryScenario | MasteryScenarioMetadata>;
+  allLessonProgress: LessonProgressRecord[];
+  attempts: ExerciseAttemptRecord[];
+  challenges: ChallengeProgressRecord[];
+  reflections: ReflectionRecord[];
+}): CurriculumProgressionSummary {
+  const {
+    modules,
+    lessons,
+    masteryScenarios,
+    allLessonProgress,
+    attempts,
+    challenges,
+    reflections,
+  } = params;
+
+  const progressByLessonId = new Map(allLessonProgress.map((p) => [p.lessonId, p]));
+  const lessonById = new Map(lessons.map((l) => [l.id, l]));
+  const attemptExerciseIdSet = new Set(attempts.map((a) => a.exerciseId));
+
+  const lessonSummaries: LessonProgressSummary[] = [];
+  const moduleSummaries: ModuleProgressSummary[] = [];
+
+  for (const mod of modules) {
+    const modLessons = mod.lessonIds
+      .map((id) => lessonById.get(id))
+      .filter((l): l is ProgressionLessonInput => Boolean(l));
+
+    const modLessonSummaries: LessonProgressSummary[] = [];
+    let modAttemptsCount = 0;
+
+    for (const lesson of modLessons) {
+      const lp = progressByLessonId.get(lesson.id);
+      const lessonExIds = new Set(lesson.exercises.map((e) => e.id));
+      const lessonAttempts = attempts.filter((a) => lessonExIds.has(a.exerciseId));
+      const lessonChallenges = challenges.filter((c) => c.lessonId === lesson.id);
+      const lessonReflections = reflections.filter((r) => r.lessonId === lesson.id);
+
+      const state = computeLessonState({
+        lesson,
+        lessonProgress: lp,
+        attempts: lessonAttempts,
+        challenges: lessonChallenges,
+        reflections: lessonReflections,
+      });
+
+      const theoryStagesCompleted = lp?.completedStageIds.length ?? 0;
+      const theoryStagesTotal = getLessonStageCount(lesson);
+      const isTheoryComplete =
+        theoryStagesTotal > 0 && theoryStagesCompleted >= lesson.thresholds.theoryStagesRequired;
+
+      const guidedObjectiveUnique = new Set(
+        lessonAttempts.filter((a) => a.isObjective).map((a) => a.exerciseId),
+      ).size;
+      const guidedInteractiveUnique = new Set(
+        lessonAttempts
+          .filter(
+            (a) =>
+              a.selfAssessed || a.exerciseType === 'open-ended' || a.exerciseType === 'rapid-fire',
+          )
+          .map((a) => a.exerciseId),
+      ).size;
+
+      const isGuidedPracticeComplete =
+        lesson.exercises.length > 0 &&
+        guidedObjectiveUnique >= lesson.thresholds.guidedObjectiveAttemptsRequired &&
+        guidedInteractiveUnique >= lesson.thresholds.guidedOpenEndedAttemptsRequired;
+
+      const lastAttemptAt = lessonAttempts.reduce((max, a) => Math.max(max, a.createdAt), 0);
+      const updatedAt = Math.max(lp?.updatedAt ?? 0, lastAttemptAt);
+
+      const summary: LessonProgressSummary = {
+        lesson,
+        moduleId: mod.id,
+        state,
+        theoryStagesCompleted,
+        theoryStagesTotal,
+        isTheoryComplete,
+        guidedObjectiveUnique,
+        guidedObjectiveRequired: lesson.thresholds.guidedObjectiveAttemptsRequired,
+        guidedInteractiveUnique,
+        guidedInteractiveRequired: lesson.thresholds.guidedOpenEndedAttemptsRequired,
+        isGuidedPracticeComplete,
+        isCompleted: isLessonCompletedState(state),
+        attemptsCount: lessonAttempts.length,
+        updatedAt,
+      };
+
+      modAttemptsCount += lessonAttempts.length;
+      modLessonSummaries.push(summary);
+      lessonSummaries.push(summary);
+    }
+
+    const modMastery = masteryScenarios.filter((sc) => (sc.moduleId ?? 'module-01') === mod.id);
+    const masteryCompletedCount = modMastery.filter((sc) => attemptExerciseIdSet.has(sc.id)).length;
+
+    const completedLessonsCount = modLessonSummaries.filter((l) => l.isCompleted).length;
+    const inProgressLessonsCount = modLessonSummaries.filter(
+      (l) => !l.isCompleted && l.state !== 'not_started',
+    ).length;
+
+    moduleSummaries.push({
+      module: mod,
+      lessons: modLessonSummaries,
+      completedLessonsCount,
+      inProgressLessonsCount,
+      totalLessonsCount: modLessonSummaries.length,
+      masteryCompletedCount,
+      masteryTotalCount: modMastery.length,
+      isCompleted:
+        modLessonSummaries.length > 0 && completedLessonsCount === modLessonSummaries.length,
+      attemptsCount: modAttemptsCount,
+    });
+  }
+
+  const totalLessonsCount = lessonSummaries.length;
+  const completedLessonsCount = lessonSummaries.filter((l) => l.isCompleted).length;
+  const overallLessonCompletionPct =
+    totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
+  const completedModulesCount = moduleSummaries.filter((m) => m.isCompleted).length;
+
+  return {
+    modules: moduleSummaries,
+    lessons: lessonSummaries,
+    totalLessonsCount,
+    completedLessonsCount,
+    overallLessonCompletionPct,
+    totalModulesCount: moduleSummaries.length,
+    completedModulesCount,
+    focusLesson: selectFocusLesson(lessonSummaries),
   };
 }

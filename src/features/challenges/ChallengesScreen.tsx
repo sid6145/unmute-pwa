@@ -56,7 +56,7 @@ export function ChallengesScreen() {
       <Box>
         <Typography variant="h1">Real-World Challenges</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          Small, respectful experiments across Module 01. Success is your thoughtful attempt—never another person’s reaction.
+          Small, respectful experiments across all modules. Success is your thoughtful attempt—never another person’s reaction.
         </Typography>
       </Box>
 

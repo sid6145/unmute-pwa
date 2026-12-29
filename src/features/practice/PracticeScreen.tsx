@@ -114,9 +114,10 @@ const PRACTICE_MODES: Array<{
 
 export function PracticeScreen() {
   const navigate = useNavigate();
-  const { allLessons, moduleExercises, preferences, savedIdSet, incorrectIdSet, activeSession } =
+  const { modules, allLessons, moduleExercises, preferences, savedIdSet, incorrectIdSet, activeSession } =
     useTrainingData();
 
+  const [moduleFilter, setModuleFilter] = useState<string>('all');
   const [lessonFilter, setLessonFilter] = useState<string>('all');
   const [filter, setFilter] = useState<PracticeFilter>('mixed');
   const [reps, setReps] = useState<number>(preferences.defaultRepetitions || 5);
@@ -126,15 +127,28 @@ export function PracticeScreen() {
     preferences.defaultTimerSeconds,
   );
 
+  const visibleLessons =
+    moduleFilter === 'all'
+      ? allLessons
+      : allLessons.filter((l) => (l.moduleId ?? 'module-01') === moduleFilter);
+
   const scopedExercises =
-    lessonFilter === 'all'
-      ? moduleExercises
-      : moduleExercises.filter((e) => e.lessonId === lessonFilter);
+    lessonFilter !== 'all'
+      ? moduleExercises.filter((e) => e.lessonId === lessonFilter)
+      : moduleFilter !== 'all'
+        ? moduleExercises.filter((e) => {
+            const l = allLessons.find((item) => item.id === e.lessonId);
+            return (l?.moduleId ?? 'module-01') === moduleFilter;
+          })
+        : moduleExercises;
+
+  const scopedIncorrectCount = scopedExercises.filter((e) => incorrectIdSet.has(e.id)).length;
+  const scopedSavedCount = scopedExercises.filter((e) => savedIdSet.has(e.id)).length;
 
   const countForFilter = (f: PracticeFilter) => {
     if (f === 'mixed') return scopedExercises.length;
-    if (f === 'mistakes') return incorrectIdSet.size;
-    if (f === 'saved') return savedIdSet.size;
+    if (f === 'mistakes') return scopedIncorrectCount;
+    if (f === 'saved') return scopedSavedCount;
     return scopedExercises.filter((e) => e.type === f).length;
   };
 
@@ -143,9 +157,14 @@ export function PracticeScreen() {
     const finalReps = useCustom
       ? Math.max(1, Math.min(30, Number(customReps) || 5))
       : reps;
-    const lessonParam = lessonFilter !== 'all' ? `&lessonId=${lessonFilter}` : '';
+    const scopeParam =
+      lessonFilter !== 'all'
+        ? `&lessonId=${lessonFilter}`
+        : moduleFilter !== 'all'
+          ? `&moduleId=${moduleFilter}`
+          : '';
     navigate(
-      `/practice/session?filter=${activeFilter}&reps=${finalReps}&timer=${timerSeconds}${lessonParam}`,
+      `/practice/session?filter=${activeFilter}&reps=${finalReps}&timer=${timerSeconds}${scopeParam}`,
     );
   };
 
@@ -154,7 +173,8 @@ export function PracticeScreen() {
       <Box>
         <Typography variant="h1">Practice</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          Independent repetition across {moduleExercises.length} Module 01 scenarios.
+          Independent repetition across {moduleExercises.length} scenarios in {modules.length}{' '}
+          {modules.length === 1 ? 'module' : 'modules'}.
         </Typography>
       </Box>
 
@@ -210,24 +230,49 @@ export function PracticeScreen() {
           onClick={() => navigate('/mastery')}
           sx={{ flex: '1 1 180px' }}
         >
-          1.7 Mastery Challenge
+          Mastery Challenges
         </Button>
       </Stack>
 
-      {/* Lesson filter */}
+      {/* Module & Lesson filter */}
       <Paper sx={{ p: { xs: 2, sm: 2.5 } }}>
         <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
-          Filter by lesson
+          Filter by module & lesson
         </Typography>
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+          <Chip
+            label="All modules"
+            clickable
+            color={moduleFilter === 'all' ? 'primary' : 'default'}
+            variant={moduleFilter === 'all' ? 'filled' : 'outlined'}
+            onClick={() => {
+              setModuleFilter('all');
+              setLessonFilter('all');
+            }}
+          />
+          {modules.map((mod) => (
+            <Chip
+              key={mod.id}
+              label={`Module ${mod.number} · ${mod.title}`}
+              clickable
+              color={moduleFilter === mod.id ? 'primary' : 'default'}
+              variant={moduleFilter === mod.id ? 'filled' : 'outlined'}
+              onClick={() => {
+                setModuleFilter(mod.id);
+                setLessonFilter('all');
+              }}
+            />
+          ))}
+        </Stack>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
           <Chip
-            label="All Module 01"
+            label={moduleFilter === 'all' ? 'All lessons' : 'All in module'}
             clickable
             color={lessonFilter === 'all' ? 'primary' : 'default'}
             variant={lessonFilter === 'all' ? 'filled' : 'outlined'}
             onClick={() => setLessonFilter('all')}
           />
-          {allLessons.map((l) => (
+          {visibleLessons.map((l) => (
             <Chip
               key={l.id}
               label={`${l.lessonNumber} ${l.title}`}

@@ -23,8 +23,8 @@ export const GOING_DEEPER_LESSON: LessonDefinition = {
   keyTakeaway:
     'People are often more open to meaningful topics than we expect, yet deeper is NOT automatically better. Always calibrate depth to relationship, time, setting, and explicit boundaries.',
   thresholds: {
-    theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 3,
+    theoryStagesRequired: 2,
+    guidedObjectiveAttemptsRequired: 1,
     guidedOpenEndedAttemptsRequired: 2,
   },
   sources: [
@@ -238,17 +238,17 @@ export const GOING_DEEPER_LESSON: LessonDefinition = {
       prompt: 'You asked something slightly too personal. What is the best recovery?',
       options: [
         {
-          id: 'a',
-          text: 'Totally fair—sorry for putting you on the spot. How’s your week at work been going?',
-          isCorrect: true,
-          explanation:
-            'Correct. A brief, calm apology without over-dramatising plus a lighter topic shift restores comfort immediately.',
-        },
-        {
           id: 'b',
           text: 'Oh, I only asked because I care! You can trust me.',
           isCorrect: false,
           explanation: 'Pressuring someone after they set a boundary makes them feel cornered.',
+        },
+        {
+          id: 'a',
+          text: 'Fair enough—sorry for prying. How’s your week at work going?',
+          isCorrect: true,
+          explanation:
+            'Correct. A brief, calm apology without over-dramatising plus a lighter topic shift restores comfort immediately.',
         },
         {
           id: 'c',

@@ -3,45 +3,26 @@ import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { useNavigate } from 'react-router-dom';
 import { useTrainingData } from '../../app/useTrainingData';
-import { isExerciseDueForReview } from '../../engine/reviewSchedule';
 
-const STATE_DESCRIPTIONS: Record<string, { label: string; note: string }> = {
-  not_started: {
-    label: 'Not started',
-    note: 'Begin with Stage 1 or jump straight into a practice conversation.',
-  },
-  learning: {
-    label: 'Learning',
-    note: 'Complete all five theory stages, then move into guided practice.',
-  },
-  guided_practice: {
-    label: 'Guided practice',
-    note: 'Build fluency through objective and open-ended repetitions.',
-  },
-  ready_to_apply: {
-    label: 'Ready to apply',
-    note: 'Try one of the real-world missions in an everyday conversation.',
-  },
-  applied: {
-    label: 'Applied',
-    note: 'Log a short reflection to capture what felt natural or challenging.',
-  },
-  reviewing: {
-    label: 'Reviewing',
-    note: 'Keep revisiting scenarios over time so noticing details becomes automatic.',
-  },
+const STATE_LABELS: Record<string, string> = {
+  not_started: 'Not started',
+  learning: 'Learning',
+  guided_practice: 'Guided practice',
+  ready_to_apply: 'Ready to apply',
+  applied: 'Applied',
+  reviewing: 'Reviewing',
 };
 
 export function ProgressScreen() {
   const navigate = useNavigate();
-  const { lesson, progression, reviewStateMap, incorrectIdSet, savedIdSet } =
-    useTrainingData();
+  const {
+    progression,
+    curriculumProgression,
+    dueReviewsCount,
+    incorrectIdSet,
+    savedIdSet,
+  } = useTrainingData();
 
-  const dueReviewsCount = Object.values(reviewStateMap).filter((s) =>
-    isExerciseDueForReview(s),
-  ).length;
-
-  const stateInfo = STATE_DESCRIPTIONS[progression.lessonState];
   const accuracyPct =
     progression.objectiveTotal > 0
       ? Math.round((progression.objectiveCorrect / progression.objectiveTotal) * 100)
@@ -52,11 +33,11 @@ export function ProgressScreen() {
       <Box>
         <Typography variant="h1">Progress</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          Real behavioural evidence from your local practice—never arbitrary scores.
+          Real behavioural evidence from your local practice across all modules—never arbitrary scores.
         </Typography>
       </Box>
 
-      {/* Skill Progression Rank */}
+      {/* Overall Curriculum & Rank */}
       <Paper sx={{ p: { xs: 2.25, sm: 2.75 } }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
           <Box>
@@ -71,6 +52,24 @@ export function ProgressScreen() {
           />
         </Stack>
 
+        <Box sx={{ mt: 1.5 }}>
+          <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
+            <Typography variant="caption" color="text.secondary">
+              Overall lessons completed ({curriculumProgression.completedLessonsCount} /{' '}
+              {curriculumProgression.totalLessonsCount}) · Modules:{' '}
+              {curriculumProgression.completedModulesCount}/{curriculumProgression.totalModulesCount}
+            </Typography>
+            <Typography variant="caption" sx={{ fontWeight: 700 }}>
+              {curriculumProgression.overallLessonCompletionPct}%
+            </Typography>
+          </Stack>
+          <LinearProgress
+            variant="determinate"
+            value={curriculumProgression.overallLessonCompletionPct}
+            sx={{ height: 7, borderRadius: 3 }}
+          />
+        </Box>
+
         {progression.skillRank.nextRankTitle && (
           <Box sx={{ mt: 1.5 }}>
             <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
@@ -84,7 +83,7 @@ export function ProgressScreen() {
             <LinearProgress
               variant="determinate"
               value={progression.skillRank.progressToNextPct}
-              sx={{ height: 7, borderRadius: 3 }}
+              sx={{ height: 6, borderRadius: 3 }}
             />
           </Box>
         )}
@@ -102,6 +101,101 @@ export function ProgressScreen() {
           </Box>
         )}
       </Paper>
+
+      {/* Module & Lesson Breakdown */}
+      {curriculumProgression.modules.map((modProg) => {
+        const modPct =
+          modProg.totalLessonsCount > 0
+            ? Math.round((modProg.completedLessonsCount / modProg.totalLessonsCount) * 100)
+            : 0;
+        return (
+          <Paper key={modProg.module.id} sx={{ p: { xs: 2.25, sm: 2.75 } }}>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              flexWrap="wrap"
+              gap={1}
+              sx={{ mb: 1 }}
+            >
+              <Box>
+                <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
+                  Module {modProg.module.number}
+                </Typography>
+                <Typography variant="h3">{modProg.module.title}</Typography>
+              </Box>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Chip
+                  size="small"
+                  label={`${modProg.completedLessonsCount}/${modProg.totalLessonsCount} lessons`}
+                  sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700 }}
+                />
+                {modProg.masteryTotalCount > 0 && (
+                  <Chip
+                    size="small"
+                    label={`Mastery ${modProg.masteryCompletedCount}/${modProg.masteryTotalCount}`}
+                    sx={{ bgcolor: 'surfaceRecessed', fontWeight: 600 }}
+                  />
+                )}
+              </Stack>
+            </Stack>
+
+            <LinearProgress
+              variant="determinate"
+              value={modPct}
+              sx={{ height: 6, borderRadius: 3, mb: 2 }}
+            />
+
+            <Stack spacing={1}>
+              {modProg.lessons.map((lp) => (
+                <Box
+                  key={lp.lesson.id}
+                  onClick={() => navigate(`/learn/${lp.lesson.id}`)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(`/learn/${lp.lesson.id}`);
+                    }
+                  }}
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 2,
+                    bgcolor: 'surfaceRecessed',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1.5,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <Box>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      {lp.lesson.lessonNumber} {lp.lesson.title}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Stages {lp.theoryStagesCompleted}/{lp.theoryStagesTotal} · Unique exercises{' '}
+                      {lp.guidedObjectiveUnique + lp.guidedInteractiveUnique}/
+                      {lp.guidedObjectiveRequired + lp.guidedInteractiveRequired}
+                    </Typography>
+                  </Box>
+                  <Chip
+                    size="small"
+                    label={STATE_LABELS[lp.state] ?? lp.state}
+                    sx={{
+                      bgcolor: lp.isCompleted ? 'primarySoft' : 'background.paper',
+                      color: lp.isCompleted ? 'primary.main' : 'text.secondary',
+                      fontWeight: 600,
+                    }}
+                  />
+                </Box>
+              ))}
+            </Stack>
+          </Paper>
+        );
+      })}
 
       {/* Behavior-Tied Achievements */}
       <Paper sx={{ p: { xs: 2.25, sm: 2.75 } }}>
@@ -150,49 +244,6 @@ export function ProgressScreen() {
             </Box>
           ))}
         </Box>
-      </Paper>
-
-      {/* Lesson State */}
-      <Paper sx={{ p: { xs: 2.25, sm: 2.75 } }}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-          <Typography variant="h3">{lesson.title}</Typography>
-          <Chip
-            size="small"
-            label={stateInfo.label}
-            sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700 }}
-          />
-        </Stack>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {stateInfo.note}
-        </Typography>
-
-        <Stack spacing={1.5}>
-          <ProgressRow
-            label="Lesson theory stages"
-            value={`${progression.theoryStagesCompleted} / ${progression.theoryStagesTotal}`}
-            pct={(progression.theoryStagesCompleted / progression.theoryStagesTotal) * 100}
-          />
-          <ProgressRow
-            label="Guided objective attempts"
-            value={`${progression.guidedObjectiveAttempts} / ${lesson.thresholds.guidedObjectiveAttemptsRequired}`}
-            pct={Math.min(
-              100,
-              (progression.guidedObjectiveAttempts /
-                lesson.thresholds.guidedObjectiveAttemptsRequired) *
-                100,
-            )}
-          />
-          <ProgressRow
-            label="Guided open-ended repetitions"
-            value={`${progression.guidedOpenEndedAttempts} / ${lesson.thresholds.guidedOpenEndedAttemptsRequired}`}
-            pct={Math.min(
-              100,
-              (progression.guidedOpenEndedAttempts /
-                lesson.thresholds.guidedOpenEndedAttemptsRequired) *
-                100,
-            )}
-          />
-        </Stack>
       </Paper>
 
       {/* Behavioural Evidence */}
@@ -246,20 +297,6 @@ export function ProgressScreen() {
         </Stack>
       </Paper>
     </Stack>
-  );
-}
-
-function ProgressRow({ label, value, pct }: { label: string; value: string; pct: number }) {
-  return (
-    <Box>
-      <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
-        <Typography variant="body2">{label}</Typography>
-        <Typography variant="caption" sx={{ fontWeight: 700 }}>
-          {value}
-        </Typography>
-      </Stack>
-      <LinearProgress variant="determinate" value={pct} sx={{ height: 6, borderRadius: 3 }} />
-    </Box>
   );
 }
 

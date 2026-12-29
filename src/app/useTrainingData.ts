@@ -2,25 +2,37 @@ import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, DEFAULT_PREFERENCES } from '../database/db';
 import {
-  getAllModuleExercises,
-  getDefaultLesson,
-  LESSONS,
-  MODULE_01,
-  MODULES,
-} from '../content/registry';
-import { buildProgressionSummary } from '../engine/progression';
+  DEFAULT_CURRICULUM_INDEX,
+  getAllExerciseMeta,
+  getAllModuleChallenges,
+  getAllUniqueSources,
+  getDefaultLessonMeta,
+  getModuleForLesson,
+} from '../content/curriculumIndex';
+import type { CurriculumIndexData, LessonDefinition, LessonMetadata, MasteryScenario, MasteryScenarioMetadata, ModuleDefinition } from '../types/content';
+import {
+  buildCurriculumProgression,
+  buildProgressionSummary,
+} from '../engine/progression';
+import { isExerciseDueForReview } from '../engine/reviewSchedule';
 
-export function useTrainingData() {
-  const lesson = getDefaultLesson();
-  const allLessons = LESSONS;
-  const moduleExercises = useMemo(() => getAllModuleExercises(), []);
+export interface CurriculumLike {
+  modules: ModuleDefinition[];
+  lessons: Array<LessonDefinition | LessonMetadata>;
+  masteryScenarios: Array<MasteryScenario | MasteryScenarioMetadata>;
+}
+
+export function useTrainingData(curriculum: CurriculumLike | CurriculumIndexData = DEFAULT_CURRICULUM_INDEX) {
+  const modules = curriculum.modules;
+  const allLessons = curriculum.lessons;
+  const moduleExercises = useMemo(() => getAllExerciseMeta(allLessons as LessonMetadata[]), [allLessons]);
+  const allChallenges = useMemo(() => getAllModuleChallenges(allLessons as LessonMetadata[]), [allLessons]);
+  const allUniqueSources = useMemo(() => getAllUniqueSources(allLessons as LessonMetadata[]), [allLessons]);
 
   const preferences = useLiveQuery(() => db.preferences.get('default'), []);
-  const lessonProgress = useLiveQuery(
-    () => db.lessonProgress.get(lesson.id),
-    [lesson.id],
-  );
-  const activeSession = useLiveQuery(() => db.activeSession.get('current'), []);
+  const allLessonProgress = useLiveQuery(() => db.lessonProgress.toArray(), []);
+  const activeSessionRows = useLiveQuery(() => db.activeSession.toArray(), []);
+  const activeSession = activeSessionRows?.[0];
   const practiceSessions = useLiveQuery(() => db.practiceSessions.toArray(), []);
   const exerciseAttempts = useLiveQuery(() => db.exerciseAttempts.toArray(), []);
   const reviewStates = useLiveQuery(() => db.reviewState.toArray(), []);
@@ -32,14 +44,49 @@ export function useTrainingData() {
   );
   const dailyActivity = useLiveQuery(() => db.dailyActivity.toArray(), []);
 
+  const isLoaded =
+    activeSessionRows !== undefined &&
+    allLessonProgress !== undefined &&
+    exerciseAttempts !== undefined &&
+    reviewStates !== undefined &&
+    savedExercises !== undefined;
+
+  const curriculumProgression = useMemo(
+    () =>
+      buildCurriculumProgression({
+        modules,
+        lessons: allLessons,
+        masteryScenarios: curriculum.masteryScenarios,
+        allLessonProgress: allLessonProgress ?? [],
+        attempts: exerciseAttempts ?? [],
+        challenges: challengeProgress ?? [],
+        reflections: reflections ?? [],
+      }),
+    [
+      modules,
+      allLessons,
+      curriculum.masteryScenarios,
+      allLessonProgress,
+      exerciseAttempts,
+      challengeProgress,
+      reflections,
+    ],
+  );
+
+  const lesson = curriculumProgression.focusLesson ?? allLessons[0] ?? getDefaultLessonMeta();
+  const moduleInfo = getModuleForLesson(lesson.id, modules, allLessons as LessonMetadata[]) ?? modules[0];
+  const lessonProgress = (allLessonProgress ?? []).find((p) => p.lessonId === lesson.id);
+
   const progression = useMemo(() => {
+    const focusChallenges = (challengeProgress ?? []).filter((c) => c.lessonId === lesson.id);
+    const focusReflections = (reflections ?? []).filter((r) => r.lessonId === lesson.id);
     return buildProgressionSummary({
       lesson,
       lessonProgress,
       attempts: exerciseAttempts ?? [],
       sessions: practiceSessions ?? [],
-      challenges: challengeProgress ?? [],
-      reflections: reflections ?? [],
+      challenges: focusChallenges,
+      reflections: focusReflections,
       dailyActivity: dailyActivity ?? [],
     });
   }, [
@@ -77,31 +124,43 @@ export function useTrainingData() {
   const reviewStateMap = useMemo(() => {
     const map: Record<string, NonNullable<typeof reviewStates>[number]> = {};
     for (const item of reviewStates ?? []) {
-      map[item.exerciseId] = item;
+      if (item.exerciseId.trim()) {
+        map[item.exerciseId] = item;
+      }
     }
     return map;
   }, [reviewStates]);
 
-  const allLessonProgress = useLiveQuery(() => db.lessonProgress.toArray(), []);
+  const dueReviewsCount = useMemo(() => {
+    const exerciseIdSet = new Set(moduleExercises.map((e) => e.id));
+    return Object.values(reviewStateMap).filter(
+      (s) => exerciseIdSet.has(s.exerciseId) && isExerciseDueForReview(s),
+    ).length;
+  }, [moduleExercises, reviewStateMap]);
 
   return {
-    moduleInfo: MODULE_01,
-    modules: MODULES,
+    isLoaded,
+    moduleInfo,
+    modules,
     lesson,
     allLessons,
     allLessonProgress: allLessonProgress ?? [],
     moduleExercises,
+    allChallenges,
+    allUniqueSources,
     preferences: preferences ?? DEFAULT_PREFERENCES,
     lessonProgress,
     activeSession,
     practiceSessions: practiceSessions ?? [],
     exerciseAttempts: exerciseAttempts ?? [],
     reviewStateMap,
+    dueReviewsCount,
     savedIdSet,
     incorrectIdSet,
     challengeProgress: challengeProgress ?? [],
     reflections: reflections ?? [],
     dailyActivity: dailyActivity ?? [],
     progression,
+    curriculumProgression,
   };
 }

@@ -23,8 +23,8 @@ export const VALIDATION_WITHOUT_AGREEMENT_LESSON: LessonDefinition = {
     'Validation means communicating "I can see why this feels painful or frustrating from where you’re standing"—not "You are right about everything." You can stay warm and grounded even when you disagree.',
   thresholds: {
     theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 3,
-    guidedOpenEndedAttemptsRequired: 2,
+    guidedObjectiveAttemptsRequired: 2,
+    guidedOpenEndedAttemptsRequired: 1,
   },
   sources: [
     {
@@ -196,25 +196,25 @@ export const VALIDATION_WITHOUT_AGREEMENT_LESSON: LessonDefinition = {
       },
       options: [
         {
-          id: 'opt-1',
-          label: 'Balanced validation + clarity',
-          text: 'I can see why waiting all morning without an update felt frustrating. Your part does matter—I was stuck in client calls until noon.',
-          isBalancedValidation: true,
-          explanation:
-            'Validates the frustration of waiting while calmly correcting the inaccurate story.',
-        },
-        {
           id: 'opt-2',
           label: 'Defensive counter',
-          text: 'That’s completely unfair, I was busy! You always jump to conclusions.',
+          text: 'That’s unfair—I was in meetings all morning and you always jump straight to assuming the worst!',
           isBalancedValidation: false,
           explanation:
             'True that you were busy, yet attacking his reaction escalates defensiveness.',
         },
         {
+          id: 'opt-1',
+          label: 'Balanced validation + clarity',
+          text: 'I get why waiting all morning felt frustrating. Your part does matter—I was stuck in client calls until noon.',
+          isBalancedValidation: true,
+          explanation:
+            'Validates the frustration of waiting while calmly correcting the inaccurate story.',
+        },
+        {
           id: 'opt-3',
           label: 'Over-apologizing / fake agreement',
-          text: 'You’re right, I’m a terrible teammate and I totally neglected your work.',
+          text: 'You’re right, I’m a terrible teammate and I completely dropped the ball on your part of this.',
           isBalancedValidation: false,
           explanation:
             'Accepting an unfair accusation does not build an honest working relationship.',
@@ -240,20 +240,30 @@ export const VALIDATION_WITHOUT_AGREEMENT_LESSON: LessonDefinition = {
       },
       options: [
         {
-          id: 'opt-1',
-          label: 'Warm boundary',
-          text: 'I can hear how stressful that conflict is—I really hope you can make your cousin’s engagement. I’m not able to cover Saturday because I have family plans too, though I can help ask around.',
-          isBalancedValidation: true,
-          explanation:
-            'Honours his stress without sacrificing your own boundary or taking responsibility for his schedule.',
-        },
-        {
           id: 'opt-2',
           label: 'Dismissive refusal',
-          text: 'Not my problem—you should have requested time off earlier.',
+          text: 'You should have requested leave weeks ago—it isn’t fair to expect me to rearrange my whole weekend.',
           isBalancedValidation: false,
           explanation:
             'Bluntly dismisses his stress and adds unnecessary friction.',
+        },
+        {
+          id: 'opt-3',
+          label: 'Reluctant cave-in',
+          text: 'I guess I can cancel my family plans and take your shift so you don’t miss the engagement.',
+          isBalancedValidation: false,
+          assessment: 'partially-effective',
+          explanation:
+            'Helps Rohan out, though sacrificing your own important commitment can breed quiet resentment.',
+          limitation: 'Protects his plans at the cost of your own boundary.',
+        },
+        {
+          id: 'opt-1',
+          label: 'Warm boundary',
+          text: 'I hear how stressful that clash is for you. I can’t cover Saturday with my own plans, though I can help ask around.',
+          isBalancedValidation: true,
+          explanation:
+            'Honours his stress without sacrificing your own boundary or taking responsibility for his schedule.',
         },
       ],
       coachingNote:

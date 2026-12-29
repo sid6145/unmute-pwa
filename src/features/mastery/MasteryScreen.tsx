@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   Paper,
   Stack,
   Typography,
@@ -11,7 +12,14 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
 import ReplayIcon from '@mui/icons-material/Replay';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MASTERY_SCENARIOS, MODULES } from '../../content/registry';
+import {
+  getMasteryCodeForModule,
+  getMasteryMetaByModule,
+  getModuleById,
+  MODULES,
+} from '../../content/curriculumIndex';
+import { loadMasteryScenariosByModule } from '../../content/contentLoader';
+import { useTrainingData } from '../../app/useTrainingData';
 import { recordExerciseAttempt } from '../../database/repositories/trainingRepo';
 import type { MasteryScenario, MasteryScenarioChoice } from '../../types/content';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
@@ -26,22 +34,88 @@ interface TurnLog {
 export function MasteryScreen() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedModuleId = searchParams.get('module') === 'module-02' ? 'module-02' : 'module-01';
-  const activeModule = MODULES.find((m) => m.id === selectedModuleId) ?? MODULES[0];
-  const filteredScenarios = MASTERY_SCENARIOS.filter(
-    (sc) => (sc.moduleId ?? 'module-01') === selectedModuleId,
+  const { exerciseAttempts, isLoaded } = useTrainingData();
+  const requestedModuleId = searchParams.get('module');
+  const activeModule =
+    (requestedModuleId ? getModuleById(requestedModuleId, MODULES) : undefined) ?? MODULES[0];
+  const selectedModuleId = activeModule.id;
+  const scenarioMeta = useMemo(
+    () => getMasteryMetaByModule(selectedModuleId),
+    [selectedModuleId],
   );
+  const masteryCode = getMasteryCodeForModule(activeModule);
+
+  const [loadedScenarios, setLoadedScenarios] = useState<MasteryScenario[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const loadReqRef = useRef(0);
 
   const [activeScenario, setActiveScenario] = useState<MasteryScenario | null>(null);
   const [nodeId, setNodeId] = useState<string>('');
   const [history, setHistory] = useState<TurnLog[]>([]);
-  const [completedIds, setCompletedIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    const reqId = ++loadReqRef.current;
+    setLoadError(null);
+    setActiveScenario(null);
+    void loadMasteryScenariosByModule(selectedModuleId)
+      .then((list) => {
+        if (loadReqRef.current === reqId) {
+          setLoadedScenarios(list);
+        }
+      })
+      .catch((err: unknown) => {
+        if (loadReqRef.current === reqId) {
+          setLoadError(err instanceof Error ? err.message : 'Unable to load mastery scenarios.');
+        }
+      });
+  }, [selectedModuleId, retryCount]);
+
+  const filteredScenarios = loadedScenarios ?? [];
+
+  const completedIds = useMemo(() => {
+    const scenarioIds = new Set(scenarioMeta.map((sc) => sc.id));
+    const set = new Set<string>();
+    for (const att of exerciseAttempts) {
+      if (scenarioIds.has(att.exerciseId)) {
+        set.add(att.exerciseId);
+      }
+    }
+    return set;
+  }, [exerciseAttempts, scenarioMeta]);
 
   const startScenario = (sc: MasteryScenario) => {
     setActiveScenario(sc);
     setNodeId(sc.startNodeId);
     setHistory([]);
   };
+
+  if (loadError) {
+    return (
+      <Paper sx={{ p: 3, textAlign: 'center' }}>
+        <Typography variant="h3" sx={{ mb: 1 }}>
+          Unable to load mastery scenarios
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {loadError}
+        </Typography>
+        <Button variant="contained" onClick={() => setRetryCount((c) => c + 1)}>
+          Retry
+        </Button>
+      </Paper>
+    );
+  }
+
+  if (!loadedScenarios) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 6, gap: 1.5 }}>
+        <CircularProgress size={24} aria-label="Loading mastery scenarios" />
+        <Typography variant="body2" color="text.secondary">
+          Loading mastery scenarios…
+        </Typography>
+      </Box>
+    );
+  }
 
   if (!activeScenario) {
     return (
@@ -73,7 +147,7 @@ export function MasteryScreen() {
           </Stack>
           <Chip
             size="small"
-            label={`Lesson ${selectedModuleId === 'module-02' ? '2.7' : '1.7'} · Integrated Assessment`}
+            label={`Lesson ${masteryCode} · Integrated Assessment`}
             sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700, mb: 1, display: 'inline-flex' }}
           />
           <Typography variant="h1">Module {activeModule.number} Mastery Challenge</Typography>
@@ -84,7 +158,7 @@ export function MasteryScreen() {
 
         <Stack spacing={2}>
           {filteredScenarios.map((sc) => {
-            const done = completedIds.has(sc.id);
+            const done = isLoaded && completedIds.has(sc.id);
             return (
               <Paper key={sc.id} sx={{ p: { xs: 2.25, sm: 2.75 } }}>
                 <Stack spacing={1.25}>
@@ -149,7 +223,6 @@ export function MasteryScreen() {
       setNodeId(ch.nextNodeId);
 
       if (nextNode?.isEnd) {
-        setCompletedIds((prev) => new Set(prev).add(activeScenario.id));
         const userChoices = nextHistory.filter((h) => h.choice).map((h) => h.choice!);
         const hadMissed = userChoices.some((c) => c.quality === 'missed');
         await recordExerciseAttempt({

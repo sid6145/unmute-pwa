@@ -1,4 +1,5 @@
 import { APP_VERSION, DB_SCHEMA_VERSION, db, ensureDefaultPreferences } from './db';
+import { recoverMissingReviewStates } from './repositories/trainingRepo';
 import type { UnmuteBackupPayload } from '../types/persistence';
 
 export interface BackupPreview {
@@ -166,6 +167,7 @@ export async function importBackupPayload(payload: UnmuteBackupPayload): Promise
     },
   );
   await ensureDefaultPreferences();
+  await recoverMissingReviewStates();
 }
 
 export async function resetLearningProgressOnly(): Promise<void> {

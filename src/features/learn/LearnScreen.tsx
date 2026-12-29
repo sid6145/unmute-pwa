@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionDetails,
@@ -6,6 +6,7 @@ import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   LinearProgress,
   Paper,
   Stack,
@@ -17,10 +18,12 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTrainingData } from '../../app/useTrainingData';
+import { getMasteryCodeForModule } from '../../content/curriculumIndex';
+import { loadLesson } from '../../content/contentLoader';
 import { saveLessonTheoryProgress } from '../../database/repositories/trainingRepo';
 import { DialogueBlock } from '../../components/DialogueBlock';
 import { FeedbackBanner } from '../../components/FeedbackBanner';
-import type { TheoryStage } from '../../types/content';
+import type { LessonDefinition, TheoryStage } from '../../types/content';
 
 export function LearnScreen() {
   const navigate = useNavigate();
@@ -34,32 +37,103 @@ export function LearnScreen() {
     exerciseAttempts,
   } = useTrainingData();
 
-  const lesson =
-    allLessons.find((l) => l.id === lessonId) ?? defaultLesson;
+  const explicitUnknown = Boolean(lessonId && !allLessons.some((l) => l.id === lessonId));
+  const lessonMeta =
+    (lessonId ? allLessons.find((l) => l.id === lessonId) : undefined) ?? defaultLesson;
   const activeModule =
-    modules.find((m) => m.id === (lesson.moduleId ?? 'module-01')) ?? moduleInfo;
+    modules.find((m) => m.id === (lessonMeta.moduleId ?? 'module-01')) ?? moduleInfo;
   const moduleLessons = allLessons.filter(
     (l) => (l.moduleId ?? 'module-01') === activeModule.id,
   );
-  const lessonProgress = allLessonProgress.find((p) => p.lessonId === lesson.id);
+  const lessonProgress = allLessonProgress.find((p) => p.lessonId === lessonMeta.id);
+
+  const [loadedLesson, setLoadedLesson] = useState<LessonDefinition | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const loadReqRef = useRef(0);
 
   const [inFocusedMode, setInFocusedMode] = useState(false);
   const [stageIndex, setStageIndex] = useState(0);
 
   useEffect(() => {
     setInFocusedMode(false);
-  }, [lesson.id]);
+  }, [lessonMeta.id]);
+
+  useEffect(() => {
+    if (explicitUnknown) return;
+    const reqId = ++loadReqRef.current;
+    setLoadError(null);
+    void loadLesson(lessonMeta.id)
+      .then((full) => {
+        if (loadReqRef.current === reqId) {
+          setLoadedLesson(full);
+        }
+      })
+      .catch((err: unknown) => {
+        if (loadReqRef.current === reqId) {
+          setLoadError(err instanceof Error ? err.message : 'Unable to load lesson content.');
+        }
+      });
+  }, [lessonMeta.id, explicitUnknown, retryCount]);
+
+  const stageCount =
+    loadedLesson?.stages.length ??
+    ('stageCount' in lessonMeta ? lessonMeta.stageCount : lessonMeta.stages.length);
 
   useEffect(() => {
     if (lessonProgress) {
       setStageIndex(
-        Math.min(lessonProgress.currentStageIndex, lesson.stages.length - 1),
+        Math.min(lessonProgress.currentStageIndex, Math.max(0, stageCount - 1)),
       );
     } else {
       setStageIndex(0);
     }
-  }, [lesson.id, lessonProgress, lesson.stages.length]);
+  }, [lessonMeta.id, lessonProgress, stageCount]);
 
+  if (explicitUnknown) {
+    return (
+      <Paper sx={{ p: 3, textAlign: 'center' }}>
+        <Typography variant="h3" sx={{ mb: 1 }}>
+          Lesson not found
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          We couldn’t find a lesson matching “{lessonId}”.
+        </Typography>
+        <Button variant="contained" onClick={() => navigate('/learn')}>
+          Browse lessons
+        </Button>
+      </Paper>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Paper sx={{ p: 3, textAlign: 'center' }}>
+        <Typography variant="h3" sx={{ mb: 1 }}>
+          Unable to load lesson
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {loadError}
+        </Typography>
+        <Button variant="contained" onClick={() => setRetryCount((c) => c + 1)}>
+          Retry
+        </Button>
+      </Paper>
+    );
+  }
+
+  if (!loadedLesson || loadedLesson.id !== lessonMeta.id) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 6, gap: 1.5 }}>
+        <CircularProgress size={24} aria-label="Loading lesson" />
+        <Typography variant="body2" color="text.secondary">
+          Loading {lessonMeta.title}…
+        </Typography>
+      </Box>
+    );
+  }
+
+  const lesson = loadedLesson;
   const currentStage = lesson.stages[stageIndex];
   const completedIds = new Set(lessonProgress?.completedStageIds ?? []);
 
@@ -214,7 +288,7 @@ export function LearnScreen() {
             );
           })}
           <Chip
-            label={`${activeModule.id === 'module-02' ? '2.7' : '1.7'} Module Mastery Challenge`}
+            label={`${getMasteryCodeForModule(activeModule)} Module Mastery Challenge`}
             clickable
             onClick={() => navigate(`/mastery?module=${activeModule.id}`)}
             sx={{

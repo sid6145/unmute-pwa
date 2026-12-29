@@ -85,30 +85,40 @@ export async function clearActiveSession(): Promise<void> {
 }
 
 export async function recordExerciseAttempt(attempt: ExerciseAttemptRecord): Promise<void> {
+  const exerciseId = attempt.exerciseId.trim();
+  if (!exerciseId) {
+    throw new Error('Cannot record an exercise attempt without a non-empty exerciseId.');
+  }
+
   await db.transaction(
     'rw',
     [db.exerciseAttempts, db.reviewState, db.dailyActivity],
     async () => {
-      // Deduplicate by attempt id or (sessionId + exerciseId) to avoid duplicate records on refresh
+      // Deduplicate by attempt id or (sessionId + exerciseId + createdAt) to avoid duplicate records on refresh
       const duplicate = await db.exerciseAttempts
         .where('sessionId')
         .equals(attempt.sessionId)
-        .filter((a) => a.exerciseId === attempt.exerciseId && a.createdAt === attempt.createdAt)
+        .filter((a) => a.exerciseId === exerciseId && a.createdAt === attempt.createdAt)
         .first();
       if (duplicate) return;
 
-      await db.exerciseAttempts.put(attempt);
+      const normalizedAttempt: ExerciseAttemptRecord = {
+        ...attempt,
+        exerciseId,
+      };
+      await db.exerciseAttempts.put(normalizedAttempt);
 
-      const existingReview = await db.reviewState.get(attempt.exerciseId);
+      const existingReview = await db.reviewState.get(exerciseId);
       const nextReview = computeNextReviewState(existingReview, {
-        isObjective: attempt.isObjective,
-        isCorrect: attempt.isCorrect,
-        markedDifficult: attempt.markedDifficult,
-        now: attempt.createdAt,
+        exerciseId,
+        isObjective: normalizedAttempt.isObjective,
+        isCorrect: normalizedAttempt.isCorrect,
+        markedDifficult: normalizedAttempt.markedDifficult,
+        now: normalizedAttempt.createdAt,
       });
       await db.reviewState.put(nextReview);
 
-      const dateKey = getLocalDateKey(new Date(attempt.createdAt));
+      const dateKey = getLocalDateKey(new Date(normalizedAttempt.createdAt));
       const day = (await db.dailyActivity.get(dateKey)) ?? {
         date: dateKey,
         repetitions: 0,
@@ -119,6 +129,98 @@ export async function recordExerciseAttempt(attempt: ExerciseAttemptRecord): Pro
       await db.dailyActivity.put(day);
     },
   );
+}
+
+/**
+ * Idempotently reconstructs missing per-exercise reviewState records from historical
+ * exerciseAttempts and cleans up any legacy empty-key ('') corrupt row.
+ * Existing valid reviewState records are never overwritten.
+ */
+export async function recoverMissingReviewStates(): Promise<{
+  repairedCount: number;
+  removedCorruptEmptyKey: boolean;
+}> {
+  // Fast read-only index-key pre-check avoids deserializing all attempts on normal startup
+  const [attemptExerciseKeys, reviewKeys, corruptEmpty] = await db.transaction(
+    'r',
+    [db.exerciseAttempts, db.reviewState],
+    async () =>
+      Promise.all([
+        db.exerciseAttempts.orderBy('exerciseId').uniqueKeys(),
+        db.reviewState.toCollection().primaryKeys(),
+        db.reviewState.get(''),
+      ]),
+  );
+
+  const existingIds = new Set(
+    reviewKeys.map((k) => String(k)).filter((id) => id.trim().length > 0),
+  );
+  const missingIds = attemptExerciseKeys
+    .map((k) => String(k).trim())
+    .filter((id) => id.length > 0 && !existingIds.has(id));
+
+  if (missingIds.length === 0 && !corruptEmpty) {
+    return { repairedCount: 0, removedCorruptEmptyKey: false };
+  }
+
+  return db.transaction('rw', [db.exerciseAttempts, db.reviewState], async () => {
+    const [relevantAttempts, existingReviews, emptyRow] = await Promise.all([
+      missingIds.length > 0
+        ? db.exerciseAttempts.where('exerciseId').anyOf(missingIds).toArray()
+        : Promise.resolve([] as ExerciseAttemptRecord[]),
+      db.reviewState.toArray(),
+      db.reviewState.get(''),
+    ]);
+
+    const txExistingIds = new Set(
+      existingReviews.map((r) => r.exerciseId).filter((id) => id.trim().length > 0),
+    );
+
+    const attemptsByExercise = new Map<string, ExerciseAttemptRecord[]>();
+    for (const att of relevantAttempts) {
+      const id = att.exerciseId?.trim();
+      if (!id || txExistingIds.has(id)) continue;
+      const list = attemptsByExercise.get(id);
+      if (list) {
+        list.push(att);
+      } else {
+        attemptsByExercise.set(id, [att]);
+      }
+    }
+
+    const toPut = [];
+    for (const [exerciseId, list] of attemptsByExercise.entries()) {
+      list.sort((a, b) => a.createdAt - b.createdAt);
+      let state = undefined;
+      for (const att of list) {
+        state = computeNextReviewState(state, {
+          exerciseId,
+          isObjective: att.isObjective,
+          isCorrect: att.isCorrect,
+          markedDifficult: att.markedDifficult,
+          now: att.createdAt,
+        });
+      }
+      if (state) {
+        toPut.push(state);
+      }
+    }
+
+    if (toPut.length > 0) {
+      await db.reviewState.bulkPut(toPut);
+    }
+
+    let removedCorruptEmptyKey = false;
+    if (emptyRow) {
+      await db.reviewState.delete('');
+      removedCorruptEmptyKey = true;
+    }
+
+    return {
+      repairedCount: toPut.length,
+      removedCorruptEmptyKey,
+    };
+  });
 }
 
 export async function completePracticeSession(session: PracticeSessionRecord): Promise<void> {

@@ -122,12 +122,16 @@ export type ExerciseType =
   | 'support-simulator'
   | 'social-context';
 
+export type ResponseAssessment = 'effective' | 'partially-effective' | 'ineffective';
+
 interface BaseExercise {
   id: string;
   lessonId: string;
   type: ExerciseType;
   contextTag: string;
   difficulty: 'standard' | 'challenging';
+  shuffleOptions?: boolean;
+  evaluationCriteria?: string[];
 }
 
 export interface ClassificationExercise extends BaseExercise {
@@ -142,7 +146,10 @@ export interface FollowUpChoiceOption {
   id: string;
   text: string;
   isCorrect: boolean;
+  assessment?: ResponseAssessment;
   explanation: string;
+  limitation?: string;
+  alternative?: string;
 }
 
 export interface FollowUpChoiceExercise extends BaseExercise {
@@ -285,7 +292,9 @@ export interface ConversationBalanceExercise extends BaseExercise {
     text: string;
     moveLabel: string;
     isBalanced: boolean;
+    assessment?: ResponseAssessment;
     explanation: string;
+    limitation?: string;
   }>;
   coachingNote: string;
 }
@@ -337,8 +346,10 @@ export interface ConversationRescueExercise extends BaseExercise {
     actionType: string;
     text: string;
     isEffective: boolean;
+    assessment?: ResponseAssessment;
     outcomePreview: string;
     explanation: string;
+    limitation?: string;
   }>;
   coachingNote: string;
 }
@@ -415,7 +426,9 @@ export interface PerspectiveSwitchExercise extends BaseExercise {
     label: string;
     text: string;
     isBalancedValidation: boolean;
+    assessment?: ResponseAssessment;
     explanation: string;
+    limitation?: string;
   }>;
   coachingNote: string;
 }
@@ -433,7 +446,9 @@ export interface SupportSimulatorExercise extends BaseExercise {
       actionLabel: string;
       text: string;
       isMatched: boolean;
+      assessment?: ResponseAssessment;
       feedback: string;
+      limitation?: string;
     }>;
   }>;
   coachingNote: string;
@@ -572,4 +587,53 @@ export interface ModuleDefinition {
   tagline?: string;
   objective: string;
   lessonIds: string[];
+}
+
+export interface ExerciseIndexEntry {
+  id: string;
+  lessonId: string;
+  type: ExerciseType;
+  difficulty: Exercise['difficulty'];
+  contextTag: string;
+  speakerName?: string;
+  statement?: string;
+}
+
+export interface LessonMetadata {
+  id: string;
+  moduleId?: string;
+  lessonNumber?: string;
+  tagline?: string;
+  primaryMechanic?: string;
+  version: string;
+  title: string;
+  category: string;
+  secondarySkills: string[];
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  learningObjective: string;
+  evaluationCriteria?: string[];
+  thresholds: ProgressionThresholds;
+  sources: SourceReference[];
+  stageCount: number;
+  exercises: ExerciseIndexEntry[];
+  challenges: RealWorldChallenge[];
+}
+
+export interface MasteryScenarioMetadata {
+  id: string;
+  moduleId?: string;
+  code: string;
+  title: string;
+  location: string;
+  characterName: string;
+  characterSummary: string;
+  personality: string;
+  availableTime: string;
+  skillsTested: string[];
+}
+
+export interface CurriculumIndexData {
+  modules: ModuleDefinition[];
+  lessons: LessonMetadata[];
+  masteryScenarios: MasteryScenarioMetadata[];
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { Suspense, lazy, useEffect, useMemo } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -6,11 +6,16 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
-import { CssBaseline, ThemeProvider, useMediaQuery } from '@mui/material';
+import { Box, CircularProgress, CssBaseline, ThemeProvider, useMediaQuery } from '@mui/material';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { registerSW } from 'virtual:pwa-register';
 import { createAppTheme } from '../theme/createAppTheme';
-import { DEFAULT_PREFERENCES, ensureDefaultPreferences } from '../database/db';
-import { useTrainingData } from './useTrainingData';
+import {
+  db,
+  DEFAULT_PREFERENCES,
+  ensureDefaultPreferences,
+} from '../database/db';
+import { recoverMissingReviewStates } from '../database/repositories/trainingRepo';
 import {
   type BeforeInstallPromptEvent,
   usePwaStore,
@@ -18,14 +23,41 @@ import {
 } from './pwaStore';
 import { AppShell } from './AppShell';
 import { TodayScreen } from '../features/today/TodayScreen';
-import { LearnScreen } from '../features/learn/LearnScreen';
-import { PracticeScreen } from '../features/practice/PracticeScreen';
-import { PracticeSessionScreen } from '../features/practice/PracticeSessionScreen';
-import { ChallengesScreen } from '../features/challenges/ChallengesScreen';
-import { ReflectionsScreen } from '../features/reflections/ReflectionsScreen';
-import { ProgressScreen } from '../features/progress/ProgressScreen';
-import { SettingsScreen } from '../features/settings/SettingsScreen';
-import { MasteryScreen } from '../features/mastery/MasteryScreen';
+
+const LearnScreen = lazy(() =>
+  import('../features/learn/LearnScreen').then((m) => ({ default: m.LearnScreen })),
+);
+const PracticeScreen = lazy(() =>
+  import('../features/practice/PracticeScreen').then((m) => ({ default: m.PracticeScreen })),
+);
+const PracticeSessionScreen = lazy(() =>
+  import('../features/practice/PracticeSessionScreen').then((m) => ({
+    default: m.PracticeSessionScreen,
+  })),
+);
+const ChallengesScreen = lazy(() =>
+  import('../features/challenges/ChallengesScreen').then((m) => ({ default: m.ChallengesScreen })),
+);
+const ReflectionsScreen = lazy(() =>
+  import('../features/reflections/ReflectionsScreen').then((m) => ({ default: m.ReflectionsScreen })),
+);
+const ProgressScreen = lazy(() =>
+  import('../features/progress/ProgressScreen').then((m) => ({ default: m.ProgressScreen })),
+);
+const SettingsScreen = lazy(() =>
+  import('../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
+);
+const MasteryScreen = lazy(() =>
+  import('../features/mastery/MasteryScreen').then((m) => ({ default: m.MasteryScreen })),
+);
+
+function RouteFallback() {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+      <CircularProgress size={24} aria-label="Loading view" />
+    </Box>
+  );
+}
 
 function AppRoutes() {
   const location = useLocation();
@@ -33,26 +65,29 @@ function AppRoutes() {
 
   return (
     <AppShell hideNav={hideNav}>
-      <Routes>
-        <Route path="/" element={<TodayScreen />} />
-        <Route path="/learn" element={<LearnScreen />} />
-        <Route path="/learn/:lessonId" element={<LearnScreen />} />
-        <Route path="/mastery" element={<MasteryScreen />} />
-        <Route path="/practice" element={<PracticeScreen />} />
-        <Route path="/practice/session" element={<PracticeSessionScreen />} />
-        <Route path="/challenges" element={<ChallengesScreen />} />
-        <Route path="/reflections" element={<ReflectionsScreen />} />
-        <Route path="/reflections/new" element={<ReflectionsScreen startOpen />} />
-        <Route path="/progress" element={<ProgressScreen />} />
-        <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<TodayScreen />} />
+          <Route path="/learn" element={<LearnScreen />} />
+          <Route path="/learn/:lessonId" element={<LearnScreen />} />
+          <Route path="/mastery" element={<MasteryScreen />} />
+          <Route path="/practice" element={<PracticeScreen />} />
+          <Route path="/practice/session" element={<PracticeSessionScreen />} />
+          <Route path="/challenges" element={<ChallengesScreen />} />
+          <Route path="/reflections" element={<ReflectionsScreen />} />
+          <Route path="/reflections/new" element={<ReflectionsScreen startOpen />} />
+          <Route path="/progress" element={<ProgressScreen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </AppShell>
   );
 }
 
 export function App() {
-  const { preferences } = useTrainingData();
+  const preferences =
+    useLiveQuery(() => db.preferences.get('default'), []) ?? DEFAULT_PREFERENCES;
   const prefersDark = useMediaQuery('(prefers-color-scheme: dark)');
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const {
@@ -65,6 +100,7 @@ export function App() {
 
   useEffect(() => {
     void ensureDefaultPreferences();
+    void recoverMissingReviewStates();
   }, []);
 
   useEffect(() => {

@@ -55,7 +55,7 @@ export function AppShell({ children, hideNav = false }: AppShellProps) {
       item.path === '/'
         ? location.pathname === '/'
         : location.pathname.startsWith(item.path),
-    )?.path ?? '/';
+    )?.path ?? false;
 
   return (
     <Box

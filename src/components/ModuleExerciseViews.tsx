@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Button,
@@ -20,6 +20,11 @@ import type {
   QuestionTransformExercise,
   TopicBridgeExercise,
 } from '../types/content';
+import {
+  evaluateConversationBalance,
+  evaluateConversationRescue,
+  getPresentedOptions,
+} from '../engine/evaluation';
 import type { ExerciseCompletionPayload } from './ExerciseRenderer';
 import { DialogueBlock } from './DialogueBlock';
 import { FeedbackBanner } from './FeedbackBanner';
@@ -164,10 +169,12 @@ const MOVE_COLORS: Record<string, { label: string; bg: string; fg: string }> = {
 
 export function ConversationBalanceView({
   exercise,
+  shuffleSeed = exercise.id,
   markedDifficult,
   onComplete,
 }: {
   exercise: ConversationBalanceExercise;
+  shuffleSeed?: string;
   markedDifficult: boolean;
   onComplete: (p: ExerciseCompletionPayload) => void;
 }) {
@@ -179,7 +186,16 @@ export function ConversationBalanceView({
     setSubmitted(false);
   }, [exercise.id]);
 
+  const presentedOptions = useMemo(
+    () => getPresentedOptions(exercise.options, shuffleSeed, exercise.shuffleOptions),
+    [exercise.options, shuffleSeed, exercise.shuffleOptions],
+  );
+
   const chosen = exercise.options.find((o) => o.id === selectedId);
+  const evaluation = useMemo(
+    () => (submitted && selectedId ? evaluateConversationBalance(exercise, selectedId) : null),
+    [exercise, selectedId, submitted],
+  );
 
   return (
     <Stack spacing={2.25}>
@@ -226,7 +242,7 @@ export function ConversationBalanceView({
       </Stack>
 
       <Stack spacing={1.25}>
-        {exercise.options.map((opt) => (
+        {presentedOptions.map((opt) => (
           <Button
             key={opt.id}
             variant={selectedId === opt.id ? 'contained' : 'outlined'}
@@ -245,12 +261,19 @@ export function ConversationBalanceView({
           See how that lands
         </Button>
       ) : (
-        chosen && (
+        chosen &&
+        evaluation && (
           <Stack spacing={2}>
             <FeedbackBanner
-              tone={chosen.isBalanced ? 'positive' : 'coaching'}
-              title={`${chosen.moveLabel} — ${chosen.isBalanced ? 'Balanced reciprocity' : 'Notice the pattern'}`}
-              body={`${chosen.explanation} ${exercise.coachingNote}`}
+              tone={evaluation.assessment === 'effective' ? 'positive' : 'coaching'}
+              title={`${chosen.moveLabel} — ${
+                evaluation.assessment === 'effective'
+                  ? 'Balanced reciprocity'
+                  : evaluation.assessment === 'partially-effective'
+                    ? 'Works in some moments — notice the trade-off'
+                    : 'Notice the pattern'
+              }`}
+              body={`${evaluation.explanation}${evaluation.limitation ? ` ${evaluation.limitation}` : ''} ${exercise.coachingNote}`}
             />
             <Button
               variant="contained"
@@ -259,8 +282,8 @@ export function ConversationBalanceView({
                 onComplete({
                   exerciseId: exercise.id,
                   exerciseType: exercise.type,
-                  isObjective: true,
-                  isCorrect: chosen.isBalanced,
+                  isObjective: evaluation.persistedCorrect !== null,
+                  isCorrect: evaluation.persistedCorrect,
                   selfAssessed: false,
                   markedDifficult,
                 })
@@ -547,10 +570,12 @@ export function TopicBridgeView({
 /* ---------------- 1.6: Conversation Rescue ---------------- */
 export function ConversationRescueView({
   exercise,
+  shuffleSeed = exercise.id,
   markedDifficult,
   onComplete,
 }: {
   exercise: ConversationRescueExercise;
+  shuffleSeed?: string;
   markedDifficult: boolean;
   onComplete: (p: ExerciseCompletionPayload) => void;
 }) {
@@ -562,7 +587,16 @@ export function ConversationRescueView({
     setSubmitted(false);
   }, [exercise.id]);
 
+  const presentedOptions = useMemo(
+    () => getPresentedOptions(exercise.options, shuffleSeed, exercise.shuffleOptions),
+    [exercise.options, shuffleSeed, exercise.shuffleOptions],
+  );
+
   const chosen = exercise.options.find((o) => o.id === selectedId);
+  const evaluation = useMemo(
+    () => (submitted && selectedId ? evaluateConversationRescue(exercise, selectedId) : null),
+    [exercise, selectedId, submitted],
+  );
 
   return (
     <Stack spacing={2.25}>
@@ -581,7 +615,7 @@ export function ConversationRescueView({
       <DialogueBlock turns={exercise.history} />
 
       <Stack spacing={1.25}>
-        {exercise.options.map((opt) => (
+        {presentedOptions.map((opt) => (
           <Button
             key={opt.id}
             variant={selectedId === opt.id ? 'contained' : 'outlined'}
@@ -605,7 +639,8 @@ export function ConversationRescueView({
           See how it lands
         </Button>
       ) : (
-        chosen && (
+        chosen &&
+        evaluation && (
           <Stack spacing={2}>
             <Box sx={{ p: 1.75, borderRadius: 2, bgcolor: 'surfaceRecessed' }}>
               <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
@@ -617,9 +652,15 @@ export function ConversationRescueView({
             </Box>
 
             <FeedbackBanner
-              tone={chosen.isEffective ? 'positive' : 'coaching'}
-              title={chosen.isEffective ? 'Effective adaptation' : 'Notice the pressure or signal'}
-              body={`${chosen.explanation} ${exercise.coachingNote}`}
+              tone={evaluation.assessment === 'effective' ? 'positive' : 'coaching'}
+              title={
+                evaluation.assessment === 'effective'
+                  ? 'Effective adaptation'
+                  : evaluation.assessment === 'partially-effective'
+                    ? 'Partially effective — notice the trade-off'
+                    : 'Notice the pressure or signal'
+              }
+              body={`${evaluation.explanation}${evaluation.limitation ? ` ${evaluation.limitation}` : ''} ${exercise.coachingNote}`}
             />
 
             <Button
@@ -629,8 +670,8 @@ export function ConversationRescueView({
                 onComplete({
                   exerciseId: exercise.id,
                   exerciseType: exercise.type,
-                  isObjective: true,
-                  isCorrect: chosen.isEffective,
+                  isObjective: evaluation.persistedCorrect !== null,
+                  isCorrect: evaluation.persistedCorrect,
                   selfAssessed: false,
                   markedDifficult,
                 })

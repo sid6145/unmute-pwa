@@ -23,8 +23,8 @@ export const MAKING_PEOPLE_FEEL_HEARD_LESSON: LessonDefinition = {
     'Paraphrasing what you heard—in your own natural words—signals attention more clearly than a generic "I see" or an instant topic switch, while giving the speaker a chance to confirm or refine what they meant.',
   thresholds: {
     theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 3,
-    guidedOpenEndedAttemptsRequired: 2,
+    guidedObjectiveAttemptsRequired: 0,
+    guidedOpenEndedAttemptsRequired: 3,
   },
   sources: [
     {

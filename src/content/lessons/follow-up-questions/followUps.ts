@@ -99,7 +99,7 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
       },
       {
         id: 'c',
-        text: 'Wait, in a pan? How did you figure out when to take them off the heat?',
+        text: 'How did you know when to take them off the pan?',
         isCorrect: true,
         explanation:
           'Correct. It reacts to the specific detail ("small pan") and asks about his actual process.',
@@ -123,13 +123,6 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
     prompt: 'Which question best invites her to share more?',
     options: [
       {
-        id: 'a',
-        text: 'What was your favourite part of travelling solo there?',
-        isCorrect: true,
-        explanation:
-          'Correct. It honours both "solo" and "Pondicherry" and lets her choose what stood out.',
-      },
-      {
         id: 'b',
         text: 'Wasn’t it lonely going by yourself?',
         isCorrect: false,
@@ -140,6 +133,13 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
         text: 'I went to Goa two years ago and loved it.',
         isCorrect: false,
         explanation: 'This redirects the conversation to your own past trip.',
+      },
+      {
+        id: 'a',
+        text: 'What stood out most about going solo?',
+        isCorrect: true,
+        explanation:
+          'Correct. It honours her solo trip and lets her choose what stood out.',
       },
       {
         id: 'd',
@@ -166,13 +166,6 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
         explanation: 'A logistical question that can feel transactional compared to his personal reason.',
       },
       {
-        id: 'b',
-        text: 'Has working with your hands helped you switch off from screen fatigue?',
-        isCorrect: true,
-        explanation:
-          'Correct. It directly explores the "zero screens" motivation he just shared.',
-      },
-      {
         id: 'c',
         text: 'Do you watch a lot of Netflix on weekdays?',
         isCorrect: false,
@@ -183,6 +176,13 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
         text: 'Have you tried painting instead?',
         isCorrect: false,
         explanation: 'Suggesting alternatives sidesteps the hobby he actually chose.',
+      },
+      {
+        id: 'b',
+        text: 'Has pottery helped you unwind from screens?',
+        isCorrect: true,
+        explanation:
+          'Correct. It directly explores the "zero screens" motivation he just shared.',
       },
     ],
   },
@@ -234,27 +234,27 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
     prompt: 'Which question best explores his experiment?',
     options: [
       {
+        id: 'b',
+        text: 'Which phone model are you using right now?',
+        isCorrect: false,
+        explanation: 'Hardware specs miss the point of his digital-quiet experiment.',
+      },
+      {
         id: 'a',
-        text: 'What did you end up doing with the extra quiet time?',
+        text: 'What did you do with the extra quiet time?',
         isCorrect: true,
         explanation:
           'Correct. It builds directly on his observation that his evenings felt twice as long.',
       },
       {
-        id: 'b',
-        text: 'Which phone model are you using?',
-        isCorrect: false,
-        explanation: 'Hardware specs miss the point of his digital-quiet experiment.',
-      },
-      {
         id: 'c',
-        text: 'Didn’t your manager get annoyed?',
+        text: 'Didn’t your manager get annoyed by that?',
         isCorrect: false,
         explanation: 'Jumps straight to a worry rather than exploring his experience.',
       },
       {
         id: 'd',
-        text: 'I could never do that with my work.',
+        text: 'I could never do that with my work schedule.',
         isCorrect: false,
         explanation: 'Turns the focus back to you and ends the thread.',
       },
@@ -277,15 +277,8 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
         explanation: 'Dismisses the personal effort and sentiment behind recreating her grandmother’s recipe.',
       },
       {
-        id: 'b',
-        text: 'Are you working from a written recipe or trying to match it from memory?',
-        isCorrect: true,
-        explanation:
-          'Correct. It explores the exact challenge she described with genuine curiosity.',
-      },
-      {
         id: 'c',
-        text: 'Do you like spicy food in general?',
+        text: 'Do you usually cook spicy food in general?',
         isCorrect: false,
         explanation: 'Too broad and generic compared to the specific pickle project.',
       },
@@ -294,6 +287,13 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
         text: 'Mangoes have been expensive this season, right?',
         isCorrect: false,
         explanation: 'Shifts into grocery prices instead of her cooking story.',
+      },
+      {
+        id: 'b',
+        text: 'Are you using a recipe or working from memory?',
+        isCorrect: true,
+        explanation:
+          'Correct. It explores the exact challenge she described with genuine curiosity.',
       },
     ],
   },
@@ -493,27 +493,27 @@ export const FOLLOW_UP_CHOICE_EXERCISES: FollowUpChoiceExercise[] = [
     prompt: 'Which follow-up keeps the conversation flowing naturally?',
     options: [
       {
-        id: 'a',
-        text: 'Which scene hit completely differently watching it as an adult?',
-        isCorrect: true,
-        explanation:
-          'Correct. It invites a specific, fun example from the movie she just watched.',
-      },
-      {
         id: 'b',
-        text: 'Movies from the 90s had better music too.',
+        text: 'Movies from the 90s definitely had better music too.',
         isCorrect: false,
         explanation: 'A statement that shifts slightly to music without asking anything.',
       },
       {
         id: 'c',
-        text: 'What streaming platform was it on?',
+        text: 'Which streaming platform did you watch it on?',
         isCorrect: false,
         explanation: 'Purely logistical—easy to answer in two words and stall.',
       },
       {
+        id: 'a',
+        text: 'Which scene hit differently as an adult?',
+        isCorrect: true,
+        explanation:
+          'Correct. It invites a specific, fun example from the movie she just watched.',
+      },
+      {
         id: 'd',
-        text: 'Do you watch a lot of comedies?',
+        text: 'Do you watch a lot of comedies in general?',
         isCorrect: false,
         explanation: 'Too generic after she gave a specific observation.',
       },

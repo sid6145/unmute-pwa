@@ -30,7 +30,12 @@ import type {
   FollowUpChoiceExercise,
   QuestionType,
 } from '../types/content';
-import { evaluateClassification, evaluateFollowUpChoice } from '../engine/evaluation';
+import {
+  evaluateClassification,
+  evaluateFollowUpChoice,
+  getEffectiveSelfAssessmentCriteria,
+  getPresentedOptions,
+} from '../engine/evaluation';
 import { getConversationalCoaching } from '../content/lessons/follow-up-questions/conversationalEnrichment';
 import { DialogueBlock } from './DialogueBlock';
 import { FeedbackBanner } from './FeedbackBanner';
@@ -67,6 +72,8 @@ interface ExerciseRendererProps {
   isSaved: boolean;
   timerSeconds: 0 | 5 | 10 | 15;
   isRevisited?: boolean;
+  lessonCriteria?: string[];
+  shuffleSeed?: string;
   onToggleSave: (exerciseId: string) => void;
   onComplete: (payload: ExerciseCompletionPayload) => void;
 }
@@ -78,22 +85,21 @@ const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   'follow-up': 'Follow-up',
 };
 
-const SELF_ASSESSMENT_ITEMS = [
-  'Did I build on something they mentioned?',
-  'Was I genuinely interested in the answer?',
-  'Did my response give them room to elaborate?',
-  'Was the question appropriate for the situation?',
-  'Did it sound natural to me?',
-];
-
 export function ExerciseRenderer({
   exercise,
   isSaved,
   timerSeconds,
   isRevisited = false,
+  lessonCriteria,
+  shuffleSeed,
   onToggleSave,
   onComplete,
 }: ExerciseRendererProps) {
+  const effectiveSeed = shuffleSeed ?? exercise.id;
+  const selfAssessmentCriteria = useMemo(
+    () => getEffectiveSelfAssessmentCriteria(exercise, lessonCriteria),
+    [exercise, lessonCriteria],
+  );
   const [markedDifficult, setMarkedDifficult] = useState(false);
 
   useEffect(() => {
@@ -164,6 +170,7 @@ export function ExerciseRenderer({
       {exercise.type === 'follow-up-choice' && (
         <FollowUpChoiceView
           exercise={exercise}
+          shuffleSeed={effectiveSeed}
           markedDifficult={markedDifficult}
           onComplete={onComplete}
         />
@@ -181,6 +188,7 @@ export function ExerciseRenderer({
         <OpenEndedOrRapidView
           exercise={exercise}
           timerSeconds={exercise.type === 'rapid-fire' ? timerSeconds : 0}
+          selfAssessmentCriteria={selfAssessmentCriteria}
           markedDifficult={markedDifficult}
           onComplete={onComplete}
         />
@@ -205,6 +213,7 @@ export function ExerciseRenderer({
       {exercise.type === 'conversation-balance' && (
         <ConversationBalanceView
           exercise={exercise}
+          shuffleSeed={effectiveSeed}
           markedDifficult={markedDifficult}
           onComplete={onComplete}
         />
@@ -229,6 +238,7 @@ export function ExerciseRenderer({
       {exercise.type === 'conversation-rescue' && (
         <ConversationRescueView
           exercise={exercise}
+          shuffleSeed={effectiveSeed}
           markedDifficult={markedDifficult}
           onComplete={onComplete}
         />
@@ -261,6 +271,7 @@ export function ExerciseRenderer({
       {exercise.type === 'perspective-switch' && (
         <PerspectiveSwitchView
           exercise={exercise}
+          shuffleSeed={effectiveSeed}
           markedDifficult={markedDifficult}
           onComplete={onComplete}
         />
@@ -269,6 +280,7 @@ export function ExerciseRenderer({
       {exercise.type === 'support-simulator' && (
         <SupportSimulatorView
           exercise={exercise}
+          shuffleSeed={effectiveSeed}
           markedDifficult={markedDifficult}
           onComplete={onComplete}
         />
@@ -410,10 +422,12 @@ function ClassificationView({
 /* ---------------- Exercise B: Follow-Up Choice ---------------- */
 function FollowUpChoiceView({
   exercise,
+  shuffleSeed,
   markedDifficult,
   onComplete,
 }: {
   exercise: FollowUpChoiceExercise;
+  shuffleSeed: string;
   markedDifficult: boolean;
   onComplete: (p: ExerciseCompletionPayload) => void;
 }) {
@@ -424,6 +438,11 @@ function FollowUpChoiceView({
     setSelectedId(null);
     setSubmitted(false);
   }, [exercise.id]);
+
+  const presentedOptions = useMemo(
+    () => getPresentedOptions(exercise.options, shuffleSeed, exercise.shuffleOptions),
+    [exercise.options, shuffleSeed, exercise.shuffleOptions],
+  );
 
   const evaluation = useMemo(
     () => (submitted && selectedId ? evaluateFollowUpChoice(exercise, selectedId) : null),
@@ -451,13 +470,15 @@ function FollowUpChoiceView({
       />
 
       <Stack spacing={1.25}>
-        {exercise.options.map((opt) => {
+        {presentedOptions.map((opt) => {
           const isChosen = selectedId === opt.id;
+          const isOptionEffective =
+            opt.assessment ? opt.assessment === 'effective' : opt.isCorrect;
           return (
             <Button
               key={opt.id}
               variant={isChosen ? 'contained' : 'outlined'}
-              color={submitted && opt.isCorrect ? 'primary' : isChosen ? 'primary' : 'inherit'}
+              color={submitted && isOptionEffective ? 'primary' : isChosen ? 'primary' : 'inherit'}
               disabled={submitted}
               onClick={() => setSelectedId(opt.id)}
               sx={{
@@ -488,13 +509,15 @@ function FollowUpChoiceView({
         evaluation && (
           <Stack spacing={2}>
             <FeedbackBanner
-              tone={evaluation.isCorrect ? 'positive' : 'coaching'}
+              tone={evaluation.assessment === 'effective' ? 'positive' : 'coaching'}
               title={
-                evaluation.isCorrect
+                evaluation.assessment === 'effective'
                   ? 'Good curiosity — that builds on what they shared'
-                  : 'There’s another way to approach this'
+                  : evaluation.assessment === 'partially-effective'
+                    ? 'Reasonable in some moments — notice the trade-off'
+                    : 'There’s another way to approach this'
               }
-              body={evaluation.explanation}
+              body={`${evaluation.explanation}${evaluation.limitation ? ` ${evaluation.limitation}` : ''}${evaluation.alternative ? ` Alternative: “${evaluation.alternative}”` : ''}`}
             />
             <Button
               variant="contained"
@@ -503,8 +526,8 @@ function FollowUpChoiceView({
                 onComplete({
                   exerciseId: exercise.id,
                   exerciseType: exercise.type,
-                  isObjective: true,
-                  isCorrect: evaluation.isCorrect,
+                  isObjective: evaluation.persistedCorrect !== null,
+                  isCorrect: evaluation.persistedCorrect,
                   selfAssessed: false,
                   markedDifficult,
                 })
@@ -650,11 +673,13 @@ function DetailIdentificationView({
 function OpenEndedOrRapidView({
   exercise,
   timerSeconds,
+  selfAssessmentCriteria,
   markedDifficult,
   onComplete,
 }: {
   exercise: Extract<Exercise, { type: 'open-ended' | 'rapid-fire' }>;
   timerSeconds: 0 | 5 | 10 | 15;
+  selfAssessmentCriteria: string[];
   markedDifficult: boolean;
   onComplete: (p: ExerciseCompletionPayload) => void;
 }) {
@@ -824,11 +849,14 @@ function OpenEndedOrRapidView({
           />
 
           <Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.25 }}>
               Quick self-check
             </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+              Personal reflection only — your typed response is never auto-graded.
+            </Typography>
             <Stack>
-              {SELF_ASSESSMENT_ITEMS.map((item, idx) => (
+              {selfAssessmentCriteria.map((item, idx) => (
                 <FormControlLabel
                   key={item}
                   control={

@@ -23,7 +23,7 @@ export const STOP_TRYING_TO_FIX_LESSON: LessonDefinition = {
     'Neither pure listening nor immediate problem-solving fits every moment. The simplest way to avoid mismatching support is to listen first and ask: "Do you want to vent right now, or brainstorm options together?"',
   thresholds: {
     theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 3,
+    guidedObjectiveAttemptsRequired: 1,
     guidedOpenEndedAttemptsRequired: 2,
   },
   sources: [
@@ -216,7 +216,7 @@ export const STOP_TRYING_TO_FIX_LESSON: LessonDefinition = {
             {
               id: 'c1',
               actionLabel: 'Listen + ask preference',
-              text: 'Coming home to a pile of dishes every day gets old fast. Do you just want to vent, or bounce around ways to bring it up?',
+              text: 'That gets old fast. Do you just want to vent, or brainstorm ideas?',
               isMatched: true,
               feedback:
                 'Great match. You acknowledged the annoyance and let him choose whether he wants ideas.',
@@ -239,7 +239,7 @@ export const STOP_TRYING_TO_FIX_LESSON: LessonDefinition = {
             {
               id: 'c3',
               actionLabel: 'Keep reflecting only',
-              text: 'It sounds really hard to bring up without a fight.',
+              text: 'It sounds really stressful trying to bring that up without starting a fight.',
               isMatched: false,
               feedback:
                 'He just asked "how would you phrase it?"—withholding practical help now feels evasive.',
@@ -247,7 +247,7 @@ export const STOP_TRYING_TO_FIX_LESSON: LessonDefinition = {
             {
               id: 'c4',
               actionLabel: 'Offer collaborative practical wording',
-              text: 'Maybe something casual like: "Hey, can we agree on a 24-hour sink rule so neither of us gets stuck cooking around old pans?"',
+              text: 'Try something casual like: "Can we agree on a 24-hour sink rule for shared pans?"',
               isMatched: true,
               feedback:
                 'Spot on. You matched his explicit request with a concrete, low-blame option.',

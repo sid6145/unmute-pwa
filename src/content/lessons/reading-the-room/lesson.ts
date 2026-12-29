@@ -23,7 +23,7 @@ export const READING_THE_ROOM_LESSON: LessonDefinition = {
     'The exact same empathetic question can feel caring in a quiet 1-on-1 coffee and intrusive in a crowded elevator or right before a meeting. Good listening matches the room, the clock, and the other person’s willingness to go there.',
   thresholds: {
     theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 3,
+    guidedObjectiveAttemptsRequired: 0,
     guidedOpenEndedAttemptsRequired: 2,
   },
   sources: [

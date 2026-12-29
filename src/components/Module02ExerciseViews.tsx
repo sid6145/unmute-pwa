@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Button,
@@ -22,6 +22,11 @@ import type {
   SocialContextExercise,
   SupportSimulatorExercise,
 } from '../types/content';
+import {
+  evaluatePerspectiveSwitch,
+  evaluateSupportTurn,
+  getPresentedOptions,
+} from '../engine/evaluation';
 import type { ExerciseCompletionPayload } from './ExerciseRenderer';
 import { DialogueBlock } from './DialogueBlock';
 import { FeedbackBanner } from './FeedbackBanner';
@@ -442,10 +447,12 @@ export function EmotionExplorerView({
 /* ---------------- 2.4: Perspective Switch ---------------- */
 export function PerspectiveSwitchView({
   exercise,
+  shuffleSeed = exercise.id,
   markedDifficult,
   onComplete,
 }: {
   exercise: PerspectiveSwitchExercise;
+  shuffleSeed?: string;
   markedDifficult: boolean;
   onComplete: (p: ExerciseCompletionPayload) => void;
 }) {
@@ -457,7 +464,16 @@ export function PerspectiveSwitchView({
     setSubmitted(false);
   }, [exercise.id]);
 
+  const presentedOptions = useMemo(
+    () => getPresentedOptions(exercise.options, shuffleSeed, exercise.shuffleOptions),
+    [exercise.options, shuffleSeed, exercise.shuffleOptions],
+  );
+
   const chosen = exercise.options.find((o) => o.id === selectedId);
+  const evaluation = useMemo(
+    () => (submitted && selectedId ? evaluatePerspectiveSwitch(exercise, selectedId) : null),
+    [exercise, selectedId, submitted],
+  );
 
   return (
     <Stack spacing={2.25}>
@@ -504,7 +520,7 @@ export function PerspectiveSwitchView({
       </Box>
 
       <Stack spacing={1.25}>
-        {exercise.options.map((opt) => (
+        {presentedOptions.map((opt) => (
           <Button
             key={opt.id}
             variant={selectedId === opt.id ? 'contained' : 'outlined'}
@@ -523,12 +539,13 @@ export function PerspectiveSwitchView({
           See how that lands
         </Button>
       ) : (
-        chosen && (
+        chosen &&
+        evaluation && (
           <Stack spacing={2}>
             <FeedbackBanner
-              tone={chosen.isBalancedValidation ? 'positive' : 'coaching'}
+              tone={evaluation.assessment === 'effective' ? 'positive' : 'coaching'}
               title={`${chosen.label}`}
-              body={`${chosen.explanation} ${exercise.coachingNote}`}
+              body={`${evaluation.explanation}${evaluation.limitation ? ` ${evaluation.limitation}` : ''} ${exercise.coachingNote}`}
             />
             <Button
               variant="contained"
@@ -537,8 +554,8 @@ export function PerspectiveSwitchView({
                 onComplete({
                   exerciseId: exercise.id,
                   exerciseType: exercise.type,
-                  isObjective: true,
-                  isCorrect: chosen.isBalancedValidation,
+                  isObjective: evaluation.persistedCorrect !== null,
+                  isCorrect: evaluation.persistedCorrect,
                   selfAssessed: false,
                   markedDifficult,
                 })
@@ -556,10 +573,12 @@ export function PerspectiveSwitchView({
 /* ---------------- 2.5: Support Decision Simulator ---------------- */
 export function SupportSimulatorView({
   exercise,
+  shuffleSeed = exercise.id,
   markedDifficult,
   onComplete,
 }: {
   exercise: SupportSimulatorExercise;
+  shuffleSeed?: string;
   markedDifficult: boolean;
   onComplete: (p: ExerciseCompletionPayload) => void;
 }) {
@@ -574,10 +593,20 @@ export function SupportSimulatorView({
   }, [exercise.id]);
 
   const turn = exercise.turns[turnIndex];
-  const chosen = turn?.choices.find((c) => c.id === selectedChoiceId);
+  const presentedChoices = useMemo(
+    () =>
+      turn
+        ? getPresentedOptions(turn.choices, `${shuffleSeed}:${turn.id}`, exercise.shuffleOptions)
+        : [],
+    [turn, shuffleSeed, exercise.shuffleOptions],
+  );
+  const turnEvaluation = useMemo(
+    () => (turn && selectedChoiceId ? evaluateSupportTurn(turn, selectedChoiceId) : null),
+    [turn, selectedChoiceId],
+  );
 
   const handleNext = () => {
-    const nextMatched = matchedCount + (chosen?.isMatched ? 1 : 0);
+    const nextMatched = matchedCount + (turnEvaluation?.isCorrect ? 1 : 0);
     if (turnIndex + 1 >= exercise.turns.length) {
       onComplete({
         exerciseId: exercise.id,
@@ -613,12 +642,12 @@ export function SupportSimulatorView({
       <DialogueBlock turns={[{ speaker: exercise.speakerName, text: turn.speakerText }]} />
 
       <Stack spacing={1.25}>
-        {turn.choices.map((ch) => (
+        {presentedChoices.map((ch) => (
           <Button
             key={ch.id}
             variant={selectedChoiceId === ch.id ? 'contained' : 'outlined'}
-            color={chosen && ch.isMatched ? 'primary' : selectedChoiceId === ch.id ? 'primary' : 'inherit'}
-            disabled={Boolean(chosen)}
+            color={turnEvaluation && ch.isMatched ? 'primary' : selectedChoiceId === ch.id ? 'primary' : 'inherit'}
+            disabled={Boolean(turnEvaluation)}
             onClick={() => setSelectedChoiceId(ch.id)}
             sx={{ justifyContent: 'flex-start', textAlign: 'left', py: 1.35, borderColor: 'divider' }}
           >
@@ -632,12 +661,18 @@ export function SupportSimulatorView({
         ))}
       </Stack>
 
-      {chosen && (
+      {turnEvaluation && (
         <Stack spacing={2}>
           <FeedbackBanner
-            tone={chosen.isMatched ? 'positive' : 'coaching'}
-            title={chosen.isMatched ? 'Matched their support need' : 'Notice what they were asking for'}
-            body={chosen.feedback}
+            tone={turnEvaluation.assessment === 'effective' ? 'positive' : 'coaching'}
+            title={
+              turnEvaluation.assessment === 'effective'
+                ? 'Matched their support need'
+                : turnEvaluation.assessment === 'partially-effective'
+                  ? 'Reasonable in some moments — notice the cue'
+                  : 'Notice what they were asking for'
+            }
+            body={`${turnEvaluation.explanation}${turnEvaluation.limitation ? ` ${turnEvaluation.limitation}` : ''}`}
           />
           <Button variant="contained" fullWidth onClick={handleNext}>
             {turnIndex + 1 >= exercise.turns.length ? 'Finish simulation' : 'Next turn'}

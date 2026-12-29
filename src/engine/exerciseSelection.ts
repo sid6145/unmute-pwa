@@ -2,7 +2,7 @@ import type { Exercise, ExerciseType } from '../types/content';
 import type { ExerciseReviewStateRecord } from '../types/persistence';
 
 export interface SelectionInput {
-  exercises: Exercise[];
+  exercises: Array<Pick<Exercise, 'id' | 'type'>>;
   count: number;
   filter: ExerciseType | 'mixed' | 'mistakes' | 'saved';
   reviewStates: Record<string, ExerciseReviewStateRecord>;

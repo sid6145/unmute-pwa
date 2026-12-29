@@ -37,8 +37,21 @@ const GREETING_SUBTITLES = [
 
 export function TodayScreen() {
   const navigate = useNavigate();
-  const { lesson, preferences, activeSession, challengeProgress, progression } =
-    useTrainingData();
+  const {
+    moduleInfo,
+    lesson,
+    moduleExercises,
+    allChallenges,
+    preferences,
+    activeSession,
+    challengeProgress,
+    exerciseAttempts,
+    dueReviewsCount,
+    savedIdSet,
+    incorrectIdSet,
+    progression,
+    curriculumProgression,
+  } = useTrainingData();
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(preferences.preferredName);
@@ -50,7 +63,8 @@ export function TodayScreen() {
   const [hookSubmitted, setHookSubmitted] = useState(false);
 
   const isBrandNew =
-    progression.totalRepetitions === 0 && progression.theoryStagesCompleted === 0;
+    exerciseAttempts.length === 0 &&
+    curriculumProgression.lessons.every((l) => l.theoryStagesCompleted === 0);
 
   const greetingName = preferences.preferredName.trim();
   const hour = new Date().getHours();
@@ -60,27 +74,29 @@ export function TodayScreen() {
   const subtitle =
     GREETING_SUBTITLES[new Date().getDate() % GREETING_SUBTITLES.length];
 
-  // Deterministic Daily Conversational Challenge from open-ended bank
+  // Deterministic Daily Conversational Challenge from open-ended bank across all modules
   const dailySpotlight = useMemo(() => {
-    const openItems = lesson.exercises.filter((e) => e.type === 'open-ended');
+    const openItems = moduleExercises.filter((e) => e.type === 'open-ended');
+    if (openItems.length === 0) return undefined;
     const dayIdx = new Date().getDate() % openItems.length;
     return openItems[dayIdx];
-  }, [lesson.exercises]);
+  }, [moduleExercises]);
 
+  const challengePool = lesson.challenges.length > 0 ? lesson.challenges : allChallenges;
   const activeChallenge =
-    lesson.challenges.find((ch) => {
+    challengePool.find((ch) => {
       const rec = challengeProgress.find((c) => c.challengeId === ch.id);
       return rec?.status === 'active' || rec?.status === 'attempted';
     }) ??
-    lesson.challenges.find((ch) => {
+    challengePool.find((ch) => {
       const rec = challengeProgress.find((c) => c.challengeId === ch.id);
       return !rec || rec.status === 'not_started';
     }) ??
-    lesson.challenges[0];
+    allChallenges[0];
 
-  const activeChallengeRecord = challengeProgress.find(
-    (c) => c.challengeId === activeChallenge.id,
-  );
+  const activeChallengeRecord = activeChallenge
+    ? challengeProgress.find((c) => c.challengeId === activeChallenge.id)
+    : undefined;
 
   const handleSaveName = async () => {
     await updatePreferences({ preferredName: nameDraft.trim() });
@@ -263,11 +279,16 @@ export function TodayScreen() {
 
       {/* Primary Focus Card */}
       <Paper sx={{ p: { xs: 2.25, sm: 3 } }}>
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
+          <Chip
+            size="small"
+            label={`Module ${moduleInfo.number} · ${lesson.lessonNumber ?? '1.1'}`}
+            sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700 }}
+          />
           <Chip
             size="small"
             label={lesson.category}
-            sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700 }}
+            sx={{ bgcolor: 'surfaceRecessed', fontWeight: 600 }}
           />
           <Chip
             size="small"
@@ -309,6 +330,32 @@ export function TodayScreen() {
         >
           {progression.nextActionLabel}
         </Button>
+
+        {(dueReviewsCount > 0 || incorrectIdSet.size > 0 || savedIdSet.size > 0) && (
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
+            {dueReviewsCount > 0 && (
+              <Chip size="small" label={`Due reviews: ${dueReviewsCount}`} variant="outlined" />
+            )}
+            {incorrectIdSet.size > 0 && (
+              <Chip
+                size="small"
+                label={`Mistakes: ${incorrectIdSet.size}`}
+                clickable
+                onClick={() => navigate('/practice/session?filter=mistakes&reps=5')}
+                variant="outlined"
+              />
+            )}
+            {savedIdSet.size > 0 && (
+              <Chip
+                size="small"
+                label={`Saved: ${savedIdSet.size}`}
+                clickable
+                onClick={() => navigate('/practice/session?filter=saved&reps=5')}
+                variant="outlined"
+              />
+            )}
+          </Stack>
+        )}
       </Paper>
 
       {/* Daily Conversational Challenge (returning users or quick spark) */}

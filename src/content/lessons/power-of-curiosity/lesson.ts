@@ -24,7 +24,7 @@ export const POWER_OF_CURIOSITY_LESSON: LessonDefinition = {
     'Wording alone (like starting with "what" or "how") does not make a question great. A strong question is specific enough to be easy to answer, open enough to invite a story, and light enough to respect the other person’s comfort.',
   thresholds: {
     theoryStagesRequired: 3,
-    guidedObjectiveAttemptsRequired: 4,
+    guidedObjectiveAttemptsRequired: 2,
     guidedOpenEndedAttemptsRequired: 3,
   },
   sources: [
@@ -278,13 +278,6 @@ export const POWER_OF_CURIOSITY_LESSON: LessonDefinition = {
       prompt: 'When is a closed question actually the most considerate choice here?',
       options: [
         {
-          id: 'a',
-          text: 'Are you comfortable talking about it, or would you rather take your mind off work?',
-          isCorrect: true,
-          explanation:
-            'Correct! Checking consent with a gentle closed question gives Meera control over whether she wants to vent or decompress.',
-        },
-        {
           id: 'b',
           text: 'What exactly did your manager say that upset you?',
           isCorrect: false,
@@ -295,6 +288,13 @@ export const POWER_OF_CURIOSITY_LESSON: LessonDefinition = {
           text: 'Why didn’t you push back during the meeting?',
           isCorrect: false,
           explanation: 'Sounds critical and puts her on the defensive.',
+        },
+        {
+          id: 'a',
+          text: 'Want to talk about it, or rather take your mind off work?',
+          isCorrect: true,
+          explanation:
+            'Correct! Checking consent with a gentle closed question gives Meera control over whether she wants to vent or decompress.',
         },
         {
           id: 'd',
@@ -315,6 +315,20 @@ export const POWER_OF_CURIOSITY_LESSON: LessonDefinition = {
       prompt: 'Which question is specific enough to be effortless to answer?',
       options: [
         {
+          id: 'b',
+          text: 'Tell me everything about all ten days!',
+          isCorrect: false,
+          explanation: 'Too broad—most people freeze when asked to summarise ten days at once.',
+        },
+        {
+          id: 'd',
+          text: 'How many kilometres did you walk in total?',
+          isCorrect: false,
+          assessment: 'partially-effective',
+          explanation: 'Specific and easy to answer, though it leans toward numbers over his experience.',
+          limitation: 'May keep the story on logistics unless you follow up on what stood out.',
+        },
+        {
           id: 'a',
           text: 'What was the most memorable day on the trail?',
           isCorrect: true,
@@ -322,22 +336,10 @@ export const POWER_OF_CURIOSITY_LESSON: LessonDefinition = {
             'Correct. Asking for one memorable day gives Dev a clear, manageable starting point.',
         },
         {
-          id: 'b',
-          text: 'Tell me everything about all ten days!',
-          isCorrect: false,
-          explanation: 'Too broad—most people freeze when asked to summarise ten days at once.',
-        },
-        {
           id: 'c',
           text: 'Did you pack warm clothes?',
           isCorrect: false,
           explanation: 'Trivial logistical check that misses the adventure.',
-        },
-        {
-          id: 'd',
-          text: 'How many kilometres did you walk in total?',
-          isCorrect: false,
-          explanation: 'Purely factual; fine as a side detail, but doesn’t invite his experience.',
         },
       ],
     },

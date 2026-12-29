@@ -24,7 +24,7 @@ export const CONNECTING_THE_DOTS_LESSON: LessonDefinition = {
     'Lesson 1.1 explores an existing thread; Lesson 1.5 moves smoothly to a new one. Use associations, callbacks ("Speaking of…"), shared themes, or an honest direct transition—and never force a pivot when someone is sharing something emotionally important.',
   thresholds: {
     theoryStagesRequired: 2,
-    guidedObjectiveAttemptsRequired: 2,
+    guidedObjectiveAttemptsRequired: 1,
     guidedOpenEndedAttemptsRequired: 3,
   },
   sources: [
@@ -196,13 +196,6 @@ export const CONNECTING_THE_DOTS_LESSON: LessonDefinition = {
       prompt: 'Which response respects the emotional weight of the moment?',
       options: [
         {
-          id: 'a',
-          text: 'I’m really sorry to hear that, Sana. How is she doing today, and how are you holding up?',
-          isCorrect: true,
-          explanation:
-            'Correct. Never pivot away to a lighter topic when someone just shared something emotionally important.',
-        },
-        {
           id: 'b',
           text: 'Speaking of yesterday, did you catch the match last night?',
           isCorrect: false,
@@ -213,6 +206,13 @@ export const CONNECTING_THE_DOTS_LESSON: LessonDefinition = {
           text: 'Oh, hospitals are stressful—anyway, how’s your new project going?',
           isCorrect: false,
           explanation: 'Rushes past her worry.',
+        },
+        {
+          id: 'a',
+          text: 'I’m so sorry, Sana. How is she today, and how are you holding up?',
+          isCorrect: true,
+          explanation:
+            'Correct. Never pivot away to a lighter topic when someone just shared something emotionally important.',
         },
       ],
     },

@@ -78,8 +78,146 @@ export const MASTERY_SCENARIOS: MasteryScenario[] = [
   ...MODULE_02_MASTERY_SCENARIOS,
 ];
 
-export function getLessonById(lessonId: string): LessonDefinition | undefined {
-  return LESSONS.find((l) => l.id === lessonId);
+export interface CurriculumData {
+  modules: ModuleDefinition[];
+  lessons: LessonDefinition[];
+  masteryScenarios: MasteryScenario[];
+}
+
+export const DEFAULT_CURRICULUM: CurriculumData = {
+  modules: MODULES,
+  lessons: LESSONS,
+  masteryScenarios: MASTERY_SCENARIOS,
+};
+
+export function getAllModules(modules: ModuleDefinition[] = MODULES): ModuleDefinition[] {
+  return modules;
+}
+
+export function getModuleById(
+  moduleId: string,
+  modules: ModuleDefinition[] = MODULES,
+): ModuleDefinition | undefined {
+  return modules.find((m) => m.id === moduleId);
+}
+
+export function getAllLessons(lessons: LessonDefinition[] = LESSONS): LessonDefinition[] {
+  return lessons;
+}
+
+export function getLessonById(
+  lessonId: string,
+  lessons: LessonDefinition[] = LESSONS,
+): LessonDefinition | undefined {
+  return lessons.find((l) => l.id === lessonId);
+}
+
+export function getLessonsByModule(
+  moduleId: string,
+  lessons: LessonDefinition[] = LESSONS,
+  modules: ModuleDefinition[] = MODULES,
+): LessonDefinition[] {
+  const mod = getModuleById(moduleId, modules);
+  if (mod) {
+    const byId = new Map(lessons.map((l) => [l.id, l]));
+    const ordered = mod.lessonIds
+      .map((id) => byId.get(id))
+      .filter((l): l is LessonDefinition => Boolean(l));
+    if (ordered.length > 0) return ordered;
+  }
+  return lessons.filter((l) => (l.moduleId ?? 'module-01') === moduleId);
+}
+
+export function getModuleForLesson(
+  lessonId: string,
+  modules: ModuleDefinition[] = MODULES,
+  lessons: LessonDefinition[] = LESSONS,
+): ModuleDefinition | undefined {
+  const byLessonList = modules.find((m) => m.lessonIds.includes(lessonId));
+  if (byLessonList) return byLessonList;
+  const lesson = getLessonById(lessonId, lessons);
+  if (!lesson?.moduleId) return undefined;
+  return getModuleById(lesson.moduleId, modules);
+}
+
+export function getAllExercises(lessons: LessonDefinition[] = LESSONS): Exercise[] {
+  return lessons.flatMap((l) => l.exercises);
+}
+
+export function getExerciseById(
+  exerciseId: string,
+  lessons: LessonDefinition[] = LESSONS,
+): Exercise | undefined {
+  for (const lesson of lessons) {
+    const found = lesson.exercises.find((e) => e.id === exerciseId);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+export function getExercisesByLesson(
+  lessonId: string,
+  lessons: LessonDefinition[] = LESSONS,
+): Exercise[] {
+  return getLessonById(lessonId, lessons)?.exercises ?? [];
+}
+
+export function getExercisesByModule(
+  moduleId: string,
+  lessons: LessonDefinition[] = LESSONS,
+  modules: ModuleDefinition[] = MODULES,
+): Exercise[] {
+  return getLessonsByModule(moduleId, lessons, modules).flatMap((l) => l.exercises);
+}
+
+export function getMasteryScenariosByModule(
+  moduleId: string,
+  scenarios: MasteryScenario[] = MASTERY_SCENARIOS,
+): MasteryScenario[] {
+  return scenarios.filter((sc) => (sc.moduleId ?? 'module-01') === moduleId);
+}
+
+export function getMasteryCodeForModule(module: ModuleDefinition): string {
+  const num = Number.parseInt(module.number, 10);
+  return Number.isFinite(num) ? `${num}.7` : `${module.number}.7`;
+}
+
+export function getAllUniqueSources(lessons: LessonDefinition[] = LESSONS) {
+  const map = new Map<
+    string,
+    LessonDefinition['sources'][number] & {
+      lessonIds: string[];
+      lessonLabels: string[];
+      moduleIds: string[];
+    }
+  >();
+
+  for (const lesson of lessons) {
+    const modId = lesson.moduleId ?? 'module-01';
+    const lessonLabel = `${lesson.lessonNumber ?? ''} ${lesson.title}`.trim();
+    for (const src of lesson.sources) {
+      const dedupeKey = `${src.title.toLowerCase()}::${src.authorsOrCreator.toLowerCase()}::${src.year}`;
+      const existing = map.get(dedupeKey);
+      if (existing) {
+        if (!existing.lessonIds.includes(lesson.id)) {
+          existing.lessonIds.push(lesson.id);
+          existing.lessonLabels.push(lessonLabel);
+        }
+        if (!existing.moduleIds.includes(modId)) {
+          existing.moduleIds.push(modId);
+        }
+      } else {
+        map.set(dedupeKey, {
+          ...src,
+          lessonIds: [lesson.id],
+          lessonLabels: [lessonLabel],
+          moduleIds: [modId],
+        });
+      }
+    }
+  }
+
+  return Array.from(map.values());
 }
 
 export function getDefaultLesson(): LessonDefinition {
@@ -87,16 +225,29 @@ export function getDefaultLesson(): LessonDefinition {
 }
 
 export function getAllModuleExercises(): Exercise[] {
-  return LESSONS.flatMap((l) => l.exercises);
+  return getAllExercises(LESSONS);
 }
 
-export function getAllModuleChallenges() {
-  return LESSONS.flatMap((l) => l.challenges);
+export function getAllModuleChallenges(lessons: LessonDefinition[] = LESSONS) {
+  return lessons.flatMap((l) => l.challenges);
 }
 
 export interface ContentValidationResult {
   valid: boolean;
   errors: string[];
+}
+
+export const OBJECTIVE_EXERCISE_TYPES: ReadonlySet<Exercise['type']> = new Set([
+  'classification',
+  'follow-up-choice',
+  'conversation-balance',
+  'conversation-rescue',
+  'perspective-switch',
+  'support-simulator',
+]);
+
+export function isObjectiveExerciseType(type: Exercise['type']): boolean {
+  return OBJECTIVE_EXERCISE_TYPES.has(type);
 }
 
 export function validateLessonContent(lesson: LessonDefinition): ContentValidationResult {
@@ -227,6 +378,48 @@ export function validateLessonContent(lesson: LessonDefinition): ContentValidati
         errors.push(`Social context ${ex.id} missing environments.`);
       }
     }
+
+    if (ex.evaluationCriteria && (ex.evaluationCriteria.length === 0 || ex.evaluationCriteria.some((c) => !c.trim()))) {
+      errors.push(`${lesson.id}: Exercise ${ex.id} has empty evaluationCriteria.`);
+    }
+
+    const optionSets: Array<{ scope: string; items: Array<{ id: string; feedback?: string; explanation?: string }> }> = [];
+    if (
+      ex.type === 'follow-up-choice' ||
+      ex.type === 'conversation-balance' ||
+      ex.type === 'conversation-rescue' ||
+      ex.type === 'perspective-switch'
+    ) {
+      optionSets.push({ scope: ex.id, items: ex.options });
+    } else if (ex.type === 'support-simulator') {
+      ex.turns.forEach((turn, idx) => {
+        optionSets.push({ scope: `${ex.id}:turn-${idx + 1}`, items: turn.choices });
+      });
+    }
+
+    for (const set of optionSets) {
+      const seenOptIds = new Set<string>();
+      for (const opt of set.items) {
+        if (!opt.id || !opt.id.trim()) {
+          errors.push(`${lesson.id}: Option in ${set.scope} is missing an id.`);
+        } else if (seenOptIds.has(opt.id)) {
+          errors.push(`${lesson.id}: Duplicate option id "${opt.id}" in ${set.scope}.`);
+        } else {
+          seenOptIds.add(opt.id);
+        }
+        const msg = opt.explanation ?? opt.feedback ?? '';
+        if (!msg.trim()) {
+          errors.push(`${lesson.id}: Option "${opt.id}" in ${set.scope} is missing feedback/explanation.`);
+        }
+      }
+    }
+  }
+
+  if (
+    lesson.evaluationCriteria !== undefined &&
+    (lesson.evaluationCriteria.length === 0 || lesson.evaluationCriteria.some((c) => !c.trim()))
+  ) {
+    errors.push(`${lesson.id}: Lesson must define non-empty evaluationCriteria.`);
   }
 
   const challengeIds = new Set<string>();
@@ -235,6 +428,60 @@ export function validateLessonContent(lesson: LessonDefinition): ContentValidati
       errors.push(`${lesson.id}: Duplicate challenge ID: ${ch.id}`);
     }
     challengeIds.add(ch.id);
+  }
+
+  // Progression threshold reachability checks
+  const { theoryStagesRequired, guidedObjectiveAttemptsRequired, guidedOpenEndedAttemptsRequired } =
+    lesson.thresholds;
+  const availableObjective = lesson.exercises.filter((ex) => isObjectiveExerciseType(ex.type)).length;
+  const availableInteractive = lesson.exercises.filter((ex) => !isObjectiveExerciseType(ex.type)).length;
+
+  if (theoryStagesRequired < 1 || theoryStagesRequired > lesson.stages.length) {
+    errors.push(
+      `${lesson.id} (${lesson.moduleId ?? 'module-01'}): theoryStagesRequired=${theoryStagesRequired} is unreachable (available stages: ${lesson.stages.length}).`,
+    );
+  }
+  if (guidedObjectiveAttemptsRequired < 0 || guidedObjectiveAttemptsRequired > availableObjective) {
+    errors.push(
+      `${lesson.id} (${lesson.moduleId ?? 'module-01'}): guidedObjectiveAttemptsRequired=${guidedObjectiveAttemptsRequired} is unreachable (available objective exercises: ${availableObjective}).`,
+    );
+  }
+  if (guidedOpenEndedAttemptsRequired < 0 || guidedOpenEndedAttemptsRequired > availableInteractive) {
+    errors.push(
+      `${lesson.id} (${lesson.moduleId ?? 'module-01'}): guidedOpenEndedAttemptsRequired=${guidedOpenEndedAttemptsRequired} is unreachable (available interactive/self-assessed exercises: ${availableInteractive}).`,
+    );
+  }
+  if (guidedObjectiveAttemptsRequired + guidedOpenEndedAttemptsRequired < 1) {
+    errors.push(
+      `${lesson.id} (${lesson.moduleId ?? 'module-01'}): Lesson must require at least 1 exercise attempt to complete guided practice.`,
+    );
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateAllLessonContent(lessons: LessonDefinition[] = LESSONS): ContentValidationResult {
+  const errors: string[] = [];
+  const globalExerciseIds = new Map<string, string>();
+  const globalLessonIds = new Set<string>();
+
+  for (const lesson of lessons) {
+    if (globalLessonIds.has(lesson.id)) {
+      errors.push(`Duplicate lesson ID across curriculum: ${lesson.id}`);
+    }
+    globalLessonIds.add(lesson.id);
+
+    const res = validateLessonContent(lesson);
+    errors.push(...res.errors);
+
+    for (const ex of lesson.exercises) {
+      const prev = globalExerciseIds.get(ex.id);
+      if (prev) {
+        errors.push(`Duplicate global exercise ID "${ex.id}" in ${prev} and ${lesson.id}.`);
+      } else {
+        globalExerciseIds.set(ex.id, lesson.id);
+      }
+    }
   }
 
   return { valid: errors.length === 0, errors };
@@ -265,4 +512,193 @@ export function validateMasteryScenarios(scenarios: MasteryScenario[]): ContentV
     }
   }
   return { valid: errors.length === 0, errors };
+}
+
+export function validateCurriculum(
+  curriculum: CurriculumData = DEFAULT_CURRICULUM,
+): ContentValidationResult {
+  const errors: string[] = [];
+  const moduleIds = new Set<string>();
+  const lessonIds = new Set(curriculum.lessons.map((l) => l.id));
+
+  for (const mod of curriculum.modules) {
+    if (moduleIds.has(mod.id)) {
+      errors.push(`Duplicate module ID: ${mod.id}`);
+    }
+    moduleIds.add(mod.id);
+    if (!mod.title || !mod.number) {
+      errors.push(`Module ${mod.id} is missing title or number.`);
+    }
+    const seenModLessons = new Set<string>();
+    for (const lid of mod.lessonIds) {
+      if (seenModLessons.has(lid)) {
+        errors.push(`Module ${mod.id} lists duplicate lessonId: ${lid}`);
+      }
+      seenModLessons.add(lid);
+      if (!lessonIds.has(lid)) {
+        errors.push(`Module ${mod.id} references missing lessonId: ${lid}`);
+      } else {
+        const lesson = getLessonById(lid, curriculum.lessons);
+        if (lesson?.moduleId && lesson.moduleId !== mod.id) {
+          errors.push(
+            `Lesson ${lid} declares moduleId="${lesson.moduleId}" but is listed under module "${mod.id}".`,
+          );
+        }
+      }
+    }
+  }
+
+  for (const lesson of curriculum.lessons) {
+    const modId = lesson.moduleId;
+    if (modId && !moduleIds.has(modId)) {
+      errors.push(`Lesson ${lesson.id} references unknown moduleId: ${modId}`);
+    }
+    for (const ex of lesson.exercises) {
+      if (ex.lessonId !== lesson.id) {
+        errors.push(`Exercise ${ex.id} has lessonId="${ex.lessonId}" inside lesson "${lesson.id}".`);
+      }
+    }
+  }
+
+  const lessonRes = validateAllLessonContent(curriculum.lessons);
+  errors.push(...lessonRes.errors);
+
+  const masteryRes = validateMasteryScenarios(curriculum.masteryScenarios);
+  errors.push(...masteryRes.errors);
+
+  for (const sc of curriculum.masteryScenarios) {
+    if (sc.moduleId && !moduleIds.has(sc.moduleId)) {
+      errors.push(`Mastery scenario ${sc.id} references unknown moduleId: ${sc.moduleId}`);
+    }
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+export interface CurriculumQualityAudit {
+  structuralErrors: string[];
+  warnings: string[];
+  stats: {
+    totalLessons: number;
+    totalMcqs: number;
+    storedFirstCorrectPct: number;
+    storedLongestCorrectPct: number;
+    partiallyEffectiveOptionCount: number;
+    lessonsMissingCriteria: number;
+  };
+}
+
+interface AuditableMcqOption {
+  text: string;
+  assessment?: string;
+  isCorrect?: boolean;
+  isBalanced?: boolean;
+  isEffective?: boolean;
+  isBalancedValidation?: boolean;
+  isMatched?: boolean;
+}
+
+function isOptionEffective(opt: AuditableMcqOption): boolean {
+  return Boolean(
+    opt.isCorrect ||
+      opt.isBalanced ||
+      opt.isEffective ||
+      opt.isBalancedValidation ||
+      opt.isMatched ||
+      opt.assessment === 'effective',
+  );
+}
+
+export function auditCurriculumQuality(
+  curriculum: CurriculumData = DEFAULT_CURRICULUM,
+): CurriculumQualityAudit {
+  const structuralErrors = validateCurriculum(curriculum).errors;
+  const warnings: string[] = [];
+
+  let totalMcqs = 0;
+  let storedFirstCorrect = 0;
+  let storedLongestCorrect = 0;
+  let partiallyEffectiveOptionCount = 0;
+  let lessonsMissingCriteria = 0;
+
+  for (const lesson of curriculum.lessons) {
+    if (!lesson.evaluationCriteria || lesson.evaluationCriteria.length === 0) {
+      lessonsMissingCriteria++;
+      warnings.push(`${lesson.id}: Missing lesson-level evaluationCriteria.`);
+    }
+
+    for (const ex of lesson.exercises) {
+      const optionGroups: Array<{ label: string; opts: AuditableMcqOption[] }> = [];
+      if (
+        ex.type === 'follow-up-choice' ||
+        ex.type === 'conversation-balance' ||
+        ex.type === 'conversation-rescue' ||
+        ex.type === 'perspective-switch'
+      ) {
+        optionGroups.push({ label: `${lesson.id}:${ex.id}`, opts: ex.options });
+      } else if (ex.type === 'support-simulator') {
+        ex.turns.forEach((t, idx) => {
+          optionGroups.push({ label: `${lesson.id}:${ex.id}:turn-${idx + 1}`, opts: t.choices });
+        });
+      }
+
+      for (const group of optionGroups) {
+        if (group.opts.length < 2) continue;
+        totalMcqs++;
+        if (isOptionEffective(group.opts[0])) {
+          storedFirstCorrect++;
+        }
+
+        const lengths = group.opts.map((o) => o.text.trim().length);
+        const maxLen = Math.max(...lengths);
+        const correctLens = group.opts.filter(isOptionEffective).map((o) => o.text.trim().length);
+        const distractorLens = group.opts.filter((o) => !isOptionEffective(o)).map((o) => o.text.trim().length);
+
+        const maxCorrectLen = correctLens.length > 0 ? Math.max(...correctLens) : 0;
+        const maxDistractorLen = distractorLens.length > 0 ? Math.max(...distractorLens) : 0;
+
+        if (maxCorrectLen === maxLen && maxCorrectLen > maxDistractorLen) {
+          storedLongestCorrect++;
+        }
+        if (maxDistractorLen > 0 && maxCorrectLen / maxDistractorLen > 1.35) {
+          warnings.push(
+            `${group.label}: Correct option length (${maxCorrectLen} chars) is >1.35x longest distractor (${maxDistractorLen} chars).`,
+          );
+        }
+
+        for (const opt of group.opts) {
+          if (opt.assessment === 'partially-effective') {
+            partiallyEffectiveOptionCount++;
+          }
+        }
+      }
+    }
+  }
+
+  const storedFirstCorrectPct = totalMcqs > 0 ? Math.round((storedFirstCorrect / totalMcqs) * 1000) / 10 : 0;
+  const storedLongestCorrectPct = totalMcqs > 0 ? Math.round((storedLongestCorrect / totalMcqs) * 1000) / 10 : 0;
+
+  if (totalMcqs >= 5 && storedFirstCorrectPct > 55) {
+    warnings.push(
+      `Stored MCQ first-option bias is ${storedFirstCorrectPct}% (>${55}%). Vary authored option order.`,
+    );
+  }
+  if (totalMcqs >= 5 && storedLongestCorrectPct > 55) {
+    warnings.push(
+      `Longest-option bias is ${storedLongestCorrectPct}% (>${55}%). Tighten correct options or expand distractors.`,
+    );
+  }
+
+  return {
+    structuralErrors,
+    warnings,
+    stats: {
+      totalLessons: curriculum.lessons.length,
+      totalMcqs,
+      storedFirstCorrectPct,
+      storedLongestCorrectPct,
+      partiallyEffectiveOptionCount,
+      lessonsMissingCriteria,
+    },
+  };
 }

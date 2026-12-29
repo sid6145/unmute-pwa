@@ -23,27 +23,38 @@ import {
   ExerciseRenderer,
   type ExerciseCompletionPayload,
 } from '../../components/ExerciseRenderer';
-import type { ExerciseType } from '../../types/content';
+import { loadExercisesByIds } from '../../content/contentLoader';
+import type { Exercise, ExerciseType, LessonDefinition } from '../../types/content';
 import type { ActiveSessionRecord } from '../../types/persistence';
 
 export function PracticeSessionScreen() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const {
-    lesson,
+    isLoaded,
+    modules,
     moduleExercises,
     activeSession,
     reviewStateMap,
     savedIdSet,
     incorrectIdSet,
+    allLessons,
   } = useTrainingData();
 
   const [sessionId] = useState(() => `sess-${Date.now()}`);
   const [session, setSession] = useState<ActiveSessionRecord | null>(null);
   const [completedResults, setCompletedResults] = useState<ExerciseCompletionPayload[]>([]);
   const [isFinished, setIsFinished] = useState(false);
-  const initializedRef = useRef(false);
+  const initializedKeyRef = useRef<string | null>(null);
 
+  const [loadedExercisesMap, setLoadedExercisesMap] = useState<
+    Map<string, { exercise: Exercise; lesson: LessonDefinition }> | null
+  >(null);
+  const [contentError, setContentError] = useState<string | null>(null);
+  const [contentRetryCount, setContentRetryCount] = useState(0);
+  const contentReqRef = useRef(0);
+
+  const moduleIdParam = searchParams.get('moduleId');
   const lessonIdParam = searchParams.get('lessonId');
   const filterParam = (searchParams.get('filter') ?? 'mixed') as
     | ExerciseType
@@ -56,57 +67,67 @@ export function PracticeSessionScreen() {
   const resumeParam = searchParams.get('resume') === '1';
   const modeParam = searchParams.get('mode') === 'guided' ? 'lesson-guided' : 'practice';
 
-  const scopedExercises = useMemo(
-    () =>
-      lessonIdParam
-        ? moduleExercises.filter((e) => e.lessonId === lessonIdParam)
-        : moduleExercises,
-    [lessonIdParam, moduleExercises],
-  );
+  const requestKey = `${resumeParam ? 'resume' : 'new'}:${moduleIdParam ?? ''}:${lessonIdParam ?? ''}:${filterParam}:${repsParam}:${timerParam}:${lowEnergyParam}`;
+
+  const scopedExercises = useMemo(() => {
+    if (lessonIdParam) {
+      return moduleExercises.filter((e) => e.lessonId === lessonIdParam);
+    }
+    if (moduleIdParam) {
+      const modLessonIds = new Set(
+        allLessons
+          .filter((l) => (l.moduleId ?? 'module-01') === moduleIdParam)
+          .map((l) => l.id),
+      );
+      return moduleExercises.filter((e) => modLessonIds.has(e.lessonId));
+    }
+    return moduleExercises;
+  }, [lessonIdParam, moduleIdParam, moduleExercises, allLessons]);
 
   useEffect(() => {
-    if (initializedRef.current) return;
+    if (!isLoaded) return;
+    if (initializedKeyRef.current === requestKey) return;
+
+    initializedKeyRef.current = requestKey;
 
     if (resumeParam && activeSession) {
-      initializedRef.current = true;
       setSession(activeSession);
       return;
     }
 
-    if (!resumeParam) {
-      initializedRef.current = true;
-      const selection = selectExercises({
-        exercises: scopedExercises,
-        count: repsParam,
-        filter: filterParam,
-        reviewStates: reviewStateMap,
-        incorrectIds: incorrectIdSet,
-        savedIds: savedIdSet,
-      });
+    const selection = selectExercises({
+      exercises: scopedExercises,
+      count: repsParam,
+      filter: filterParam,
+      reviewStates: reviewStateMap,
+      incorrectIds: incorrectIdSet,
+      savedIds: savedIdSet,
+    });
 
-      const created: ActiveSessionRecord = {
-        id: 'current',
-        mode: modeParam,
-        lessonId: lessonIdParam ?? lesson.id,
-        exerciseTypeFilter: filterParam,
-        queueIds: selection.selectedIds,
-        currentIndex: 0,
-        completedIds: [],
-        incorrectIds: [],
-        timerSeconds: timerParam,
-        isLowEnergy: lowEnergyParam,
-        startedAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-      setSession(created);
-      void saveActiveSession(created);
-    }
+    const created: ActiveSessionRecord = {
+      id: 'current',
+      mode: modeParam,
+      lessonId: lessonIdParam ?? moduleIdParam ?? 'all',
+      exerciseTypeFilter: filterParam,
+      queueIds: selection.selectedIds,
+      currentIndex: 0,
+      completedIds: [],
+      incorrectIds: [],
+      timerSeconds: timerParam,
+      isLowEnergy: lowEnergyParam,
+      startedAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    setSession(created);
+    void saveActiveSession(created);
   }, [
+    isLoaded,
+    requestKey,
     resumeParam,
     activeSession,
     scopedExercises,
-    lesson.id,
     lessonIdParam,
+    moduleIdParam,
     repsParam,
     filterParam,
     reviewStateMap,
@@ -117,11 +138,38 @@ export function PracticeSessionScreen() {
     lowEnergyParam,
   ]);
 
-  const currentExercise = useMemo(() => {
-    if (!session) return undefined;
+  const queueKey = session?.queueIds.join(',') ?? '';
+  useEffect(() => {
+    if (!session || session.queueIds.length === 0) return;
+    const reqId = ++contentReqRef.current;
+    setContentError(null);
+    void loadExercisesByIds(session.queueIds)
+      .then((map) => {
+        if (contentReqRef.current === reqId) {
+          setLoadedExercisesMap(map);
+        }
+      })
+      .catch((err: unknown) => {
+        if (contentReqRef.current === reqId) {
+          setContentError(err instanceof Error ? err.message : 'Unable to load practice exercises.');
+        }
+      });
+  }, [queueKey, session, contentRetryCount]);
+
+  const currentExerciseEntry = useMemo(() => {
+    if (!session || !loadedExercisesMap) return undefined;
     const id = session.queueIds[session.currentIndex];
-    return moduleExercises.find((e) => e.id === id);
-  }, [session, moduleExercises]);
+    return loadedExercisesMap.get(id);
+  }, [session, loadedExercisesMap]);
+
+  const currentExercise = currentExerciseEntry?.exercise;
+
+  const currentExerciseMeta = useMemo(() => {
+    if (!currentExerciseEntry) return null;
+    const l = currentExerciseEntry.lesson;
+    const m = modules.find((mod) => mod.id === (l.moduleId ?? 'module-01'));
+    return { lesson: l, module: m };
+  }, [currentExerciseEntry, modules]);
 
   const handleCompleteExercise = async (payload: ExerciseCompletionPayload) => {
     if (!session) return;
@@ -152,7 +200,7 @@ export function PracticeSessionScreen() {
     if (nextIndex >= session.queueIds.length) {
       await completePracticeSession({
         id: sessionId,
-        lessonId: lesson.id,
+        lessonId: session.lessonId,
         mode: session.isLowEnergy
           ? 'low-energy'
           : session.mode === 'lesson-guided'
@@ -222,6 +270,32 @@ export function PracticeSessionScreen() {
     );
   }
 
+  if (contentError) {
+    return (
+      <Paper sx={{ p: 3, textAlign: 'center' }}>
+        <Typography variant="h3" sx={{ mb: 1 }}>
+          Unable to load exercises
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {contentError}
+        </Typography>
+        <Button variant="contained" onClick={() => setContentRetryCount((c) => c + 1)}>
+          Retry
+        </Button>
+      </Paper>
+    );
+  }
+
+  if (!loadedExercisesMap) {
+    return (
+      <Box sx={{ py: 4, textAlign: 'center' }}>
+        <Typography variant="body2" color="text.secondary">
+          Loading exercises…
+        </Typography>
+      </Box>
+    );
+  }
+
   if (isFinished) {
     const objTotal = completedResults.filter((r) => r.isObjective).length;
     const objCorrect = completedResults.filter(
@@ -270,7 +344,7 @@ export function PracticeSessionScreen() {
                 <Button
                   variant="contained"
                   onClick={() => {
-                    initializedRef.current = false;
+                    initializedKeyRef.current = null;
                     setCompletedResults([]);
                     setIsFinished(false);
                     navigate(`/practice/session?filter=mistakes&reps=${mistakeIds.length}`);
@@ -282,7 +356,7 @@ export function PracticeSessionScreen() {
               <Button
                 variant={mistakeIds.length > 0 ? 'outlined' : 'contained'}
                 onClick={() => {
-                  initializedRef.current = false;
+                  initializedKeyRef.current = null;
                   setCompletedResults([]);
                   setIsFinished(false);
                   navigate(`/practice/session?filter=${session.exerciseTypeFilter ?? 'mixed'}&reps=${session.queueIds.length}`);
@@ -327,8 +401,15 @@ export function PracticeSessionScreen() {
         variant="determinate"
         value={pct}
         aria-label="Practice session progress"
-        sx={{ mb: 2.5, height: 6, borderRadius: 3 }}
+        sx={{ mb: 2, height: 6, borderRadius: 3 }}
       />
+
+      {currentExerciseMeta && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>
+          {currentExerciseMeta.module ? `Module ${currentExerciseMeta.module.number} · ` : ''}
+          {currentExerciseMeta.lesson.lessonNumber} {currentExerciseMeta.lesson.title}
+        </Typography>
+      )}
 
       {currentExercise && (
         <ExerciseRenderer
@@ -336,6 +417,8 @@ export function PracticeSessionScreen() {
           isSaved={savedIdSet.has(currentExercise.id)}
           timerSeconds={session.timerSeconds}
           isRevisited={isRevisited}
+          lessonCriteria={currentExerciseMeta?.lesson.evaluationCriteria}
+          shuffleSeed={`${session.startedAt}:${currentExercise.id}`}
           onToggleSave={(id) => void toggleSavedExercise(id)}
           onComplete={(payload) => void handleCompleteExercise(payload)}
         />
