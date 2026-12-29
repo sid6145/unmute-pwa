@@ -45,6 +45,14 @@ UNMUTE is a mobile-first, **100% offline Progressive Web Application (PWA)** for
 
 ---
 
+## Architecture & Quality Highlights
+
+- **Multi-Module Curriculum Engine:** Generic module/lesson discovery, cross-module practice, spaced repetition (`db.reviewState`), durable mastery completion, and JSON backup/restore.
+- **Lazy Offline Content Loading:** Lightweight metadata (`src/content/curriculumIndex.ts`, `17.9 KB` gzip) is separated from full lesson and mastery scenario chunks (`src/content/contentLoader.ts`), with route-level code splitting for secondary screens (`210.26 KB` gzipped initial entry JS; `113` assets precached by Workbox).
+- **Deterministic & Honest Evaluation:** Seeded Fisher-Yates option shuffling (`getPresentedOptions`), contextual partial-credit feedback (`partially-effective`), and lesson-specific self-check criteria without any auto-grading claims on free-text reflections.
+
+---
+
 ## Local Development & Verification
 
 ```bash
@@ -54,7 +62,10 @@ npm install
 # Start development server
 npm run dev
 
-# Typecheck, lint, unit tests, and production PWA build
+# Regenerate lightweight curriculum metadata after content edits
+node scripts/generate-curriculum-index.mjs
+
+# Typecheck, lint, unit tests (64 tests across 10 files), and production PWA build
 npm run typecheck
 npm run lint
 npm test
@@ -69,6 +80,8 @@ npm run test:e2e
 ## Documentation
 
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System architecture, data layer, PWA offline strategy, and implemented modules
+- [docs/content-authoring-guidelines.md](./docs/content-authoring-guidelines.md) — Educational, evaluation, and technical standards for authoring new modules
+- [docs/audits/phase-a2/](./docs/audits/phase-a2/04-performance-scalability.md) — Phase A2 remediation reports (functional correctness, multi-module architecture, educational quality, performance & scalability)
 - [CONTENT_SOURCES.md](./CONTENT_SOURCES.md) — Baseline verified source list
 - [docs/research/module-01-conversational-flow.md](./docs/research/module-01-conversational-flow.md) — Module 01 claim-by-claim research log
 - [docs/research/module-02-emotional-intelligence.md](./docs/research/module-02-emotional-intelligence.md) — Module 02 claim-by-claim research log
