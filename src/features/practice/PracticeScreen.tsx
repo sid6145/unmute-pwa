@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Box,
   Button,
@@ -11,7 +11,17 @@ import {
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import { useNavigate } from 'react-router-dom';
 import { useTrainingData } from '../../app/useTrainingData';
-import type { ExerciseType } from '../../types/content';
+import { DEFAULT_CURRICULUM_INDEX } from '../../content/curriculumIndex';
+import {
+  RECOMMENDATION_REASON_LABELS,
+  recommendPractice,
+} from '../../engine/adaptiveLearning';
+import {
+  buildMixedPracticeSession,
+  type MixedChallengeLevel,
+  type MixedPracticeLength,
+} from '../../engine/mixedPractice';
+import type { ExerciseType, SkillCategory } from '../../types/content';
 
 type PracticeFilter = ExerciseType | 'mixed' | 'mistakes' | 'saved';
 
@@ -114,8 +124,19 @@ const PRACTICE_MODES: Array<{
 
 export function PracticeScreen() {
   const navigate = useNavigate();
-  const { modules, allLessons, moduleExercises, preferences, savedIdSet, incorrectIdSet, activeSession } =
-    useTrainingData();
+  const {
+    modules,
+    allLessons,
+    moduleExercises,
+    preferences,
+    savedIdSet,
+    incorrectIdSet,
+    activeSession,
+    curriculumProgression,
+    skillSummaries,
+    exerciseAttempts,
+    reviewStateMap,
+  } = useTrainingData();
 
   const [moduleFilter, setModuleFilter] = useState<string>('all');
   const [lessonFilter, setLessonFilter] = useState<string>('all');
@@ -125,6 +146,72 @@ export function PracticeScreen() {
   const [useCustom, setUseCustom] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState<0 | 5 | 10 | 15>(
     preferences.defaultTimerSeconds,
+  );
+
+  const finalReps = useCustom
+    ? Math.max(1, Math.min(30, Number(customReps) || 5))
+    : reps;
+
+  const recommendationResult = useMemo(
+    () =>
+      recommendPractice({
+        curriculum: DEFAULT_CURRICULUM_INDEX,
+        curriculumProgression,
+        skillSummaries,
+        attempts: exerciseAttempts,
+        reviewStates: reviewStateMap,
+        incorrectIds: incorrectIdSet,
+        savedIds: savedIdSet,
+        count: finalReps,
+        moduleId: moduleFilter !== 'all' ? moduleFilter : undefined,
+        lessonId: lessonFilter !== 'all' ? lessonFilter : undefined,
+      }),
+    [
+      curriculumProgression,
+      skillSummaries,
+      exerciseAttempts,
+      reviewStateMap,
+      incorrectIdSet,
+      savedIdSet,
+      finalReps,
+      moduleFilter,
+      lessonFilter,
+    ],
+  );
+
+  const [mixedLength, setMixedLength] = useState<MixedPracticeLength>('standard');
+  const [mixedChallenge, setMixedChallenge] = useState<MixedChallengeLevel>('adaptive');
+  const [mixedCategory, setMixedCategory] = useState<SkillCategory | 'all'>('all');
+
+  const mixedPlan = useMemo(
+    () =>
+      buildMixedPracticeSession({
+        curriculum: DEFAULT_CURRICULUM_INDEX,
+        curriculumProgression,
+        skillSummaries,
+        attempts: exerciseAttempts,
+        reviewStates: reviewStateMap,
+        incorrectIds: incorrectIdSet,
+        savedIds: savedIdSet,
+        config: {
+          moduleId: moduleFilter !== 'all' ? moduleFilter : undefined,
+          skillCategory: mixedCategory !== 'all' ? mixedCategory : undefined,
+          length: mixedLength,
+          challengeLevel: mixedChallenge,
+        },
+      }),
+    [
+      curriculumProgression,
+      skillSummaries,
+      exerciseAttempts,
+      reviewStateMap,
+      incorrectIdSet,
+      savedIdSet,
+      moduleFilter,
+      mixedCategory,
+      mixedLength,
+      mixedChallenge,
+    ],
   );
 
   const visibleLessons =
@@ -202,6 +289,203 @@ export function PracticeScreen() {
             onClick={() => navigate('/practice/session?resume=1')}
           >
             Resume
+          </Button>
+        </Paper>
+      )}
+
+      {recommendationResult.recommendations.length > 0 && (
+        <Paper sx={{ p: { xs: 2.25, sm: 2.5 } }}>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            flexWrap="wrap"
+            gap={1}
+            sx={{ mb: 1 }}
+          >
+            <Box>
+              <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
+                Recommended practice
+              </Typography>
+              <Typography variant="h3">
+                {recommendationResult.isNewLearnerProfile
+                  ? 'Good place to start'
+                  : 'Suggested next exercises'}
+              </Typography>
+            </Box>
+            {recommendationResult.dueInEligibleCount > 0 && (
+              <Chip
+                size="small"
+                label={`${recommendationResult.dueInEligibleCount} due for review`}
+                sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 600 }}
+              />
+            )}
+          </Stack>
+
+          <Stack spacing={1} sx={{ mb: 2 }}>
+            {recommendationResult.recommendations.slice(0, 3).map((rec) => (
+              <Box
+                key={rec.exerciseId}
+                sx={{
+                  p: 1.25,
+                  borderRadius: 2,
+                  bgcolor: 'surfaceRecessed',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 1.5,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <Box sx={{ minWidth: 0, flex: '1 1 200px' }}>
+                  <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <Chip
+                      size="small"
+                      label={RECOMMENDATION_REASON_LABELS[rec.primaryReason]}
+                      sx={{ height: 22, fontWeight: 600 }}
+                    />
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      {rec.primarySkillName}
+                    </Typography>
+                  </Stack>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35 }}>
+                    {rec.lessonLabel} · {rec.explanation}
+                  </Typography>
+                </Box>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={() =>
+                    navigate(
+                      `/practice/session?ids=${rec.exerciseId}&filter=mixed&reps=1&timer=${timerSeconds}`,
+                    )
+                  }
+                >
+                  Practise
+                </Button>
+              </Box>
+            ))}
+          </Stack>
+
+          <Button
+            variant="contained"
+            startIcon={<PlayArrowRoundedIcon />}
+            onClick={() => {
+              const ids = recommendationResult.recommendations
+                .map((r) => r.exerciseId)
+                .join(',');
+              navigate(
+                `/practice/session?ids=${ids}&filter=mixed&reps=${recommendationResult.recommendations.length}&timer=${timerSeconds}`,
+              );
+            }}
+          >
+            Start recommended practice ({recommendationResult.recommendations.length})
+          </Button>
+        </Paper>
+      )}
+
+      {/* Mixed Practice Mode (B3) */}
+      {mixedPlan.selectedIds.length > 0 && (
+        <Paper sx={{ p: { xs: 2.25, sm: 2.5 } }}>
+          <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
+            Mixed practice mode
+          </Typography>
+          <Typography variant="h3" sx={{ mb: 0.5 }}>
+            Choose your response without hints
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Blends {mixedPlan.mechanicCount} exercise types across{' '}
+            {mixedPlan.skillsCovered.length} skills without revealing the target technique upfront.
+          </Typography>
+
+          <Stack spacing={1.5} sx={{ mb: 2 }}>
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block', mb: 0.5 }}>
+                Focus area
+              </Typography>
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                {(
+                  [
+                    { id: 'all', label: 'All eligible' },
+                    { id: 'conversational-flow', label: 'Conversational flow' },
+                    { id: 'emotional-listening', label: 'Emotional listening' },
+                  ] as const
+                ).map((opt) => (
+                  <Chip
+                    key={opt.id}
+                    size="small"
+                    label={opt.label}
+                    clickable
+                    color={mixedCategory === opt.id ? 'primary' : 'default'}
+                    variant={mixedCategory === opt.id ? 'filled' : 'outlined'}
+                    onClick={() => setMixedCategory(opt.id)}
+                  />
+                ))}
+              </Stack>
+            </Box>
+
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block', mb: 0.5 }}>
+                Session length
+              </Typography>
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                {(
+                  [
+                    { id: 'quick', label: 'Quick (4)' },
+                    { id: 'standard', label: 'Standard (6)' },
+                    { id: 'extended', label: 'Extended (10)' },
+                  ] as const
+                ).map((opt) => (
+                  <Chip
+                    key={opt.id}
+                    size="small"
+                    label={opt.label}
+                    clickable
+                    color={mixedLength === opt.id ? 'primary' : 'default'}
+                    variant={mixedLength === opt.id ? 'filled' : 'outlined'}
+                    onClick={() => setMixedLength(opt.id)}
+                  />
+                ))}
+              </Stack>
+            </Box>
+
+            <Box>
+              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block', mb: 0.5 }}>
+                Challenge level
+              </Typography>
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                {(
+                  [
+                    { id: 'adaptive', label: 'Adaptive' },
+                    { id: 'standard', label: 'Introductory' },
+                    { id: 'challenging', label: 'Challenging' },
+                  ] as const
+                ).map((opt) => (
+                  <Chip
+                    key={opt.id}
+                    size="small"
+                    label={opt.label}
+                    clickable
+                    color={mixedChallenge === opt.id ? 'primary' : 'default'}
+                    variant={mixedChallenge === opt.id ? 'filled' : 'outlined'}
+                    onClick={() => setMixedChallenge(opt.id)}
+                  />
+                ))}
+              </Stack>
+            </Box>
+          </Stack>
+
+          <Button
+            variant="contained"
+            startIcon={<PlayArrowRoundedIcon />}
+            onClick={() => {
+              const ids = mixedPlan.selectedIds.join(',');
+              navigate(
+                `/practice/session?mode=mixed&ids=${ids}&filter=mixed&reps=${mixedPlan.selectedIds.length}&timer=${timerSeconds}`,
+              );
+            }}
+          >
+            Start mixed practice ({mixedPlan.selectedIds.length})
           </Button>
         </Paper>
       )}

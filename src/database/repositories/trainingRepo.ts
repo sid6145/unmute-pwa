@@ -114,6 +114,7 @@ export async function recordExerciseAttempt(attempt: ExerciseAttemptRecord): Pro
         isObjective: normalizedAttempt.isObjective,
         isCorrect: normalizedAttempt.isCorrect,
         markedDifficult: normalizedAttempt.markedDifficult,
+        assisted: normalizedAttempt.assisted,
         now: normalizedAttempt.createdAt,
       });
       await db.reviewState.put(nextReview);

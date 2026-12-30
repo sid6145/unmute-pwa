@@ -3,7 +3,14 @@ import type {
   LessonDefinition,
   MasteryScenario,
   ModuleDefinition,
+  SkillDefinition,
 } from '../types/content';
+import { FOUNDATIONAL_SKILLS } from './skills';
+import {
+  resolveExerciseSkillAssociations,
+  resolveLessonSkillIds,
+  resolveMasteryScenarioSkillIds,
+} from './skillMappings';
 import { FOLLOW_UP_QUESTIONS_LESSON } from './lessons/follow-up-questions/lesson';
 import { POWER_OF_CURIOSITY_LESSON } from './lessons/power-of-curiosity/lesson';
 import { INTERVIEW_TRAP_LESSON } from './lessons/interview-trap/lesson';
@@ -704,6 +711,95 @@ export function validateCurriculum(
   for (const sc of curriculum.masteryScenarios) {
     if (sc.moduleId && !moduleIds.has(sc.moduleId)) {
       errors.push(`Mastery scenario ${sc.id} references unknown moduleId: ${sc.moduleId}`);
+    }
+  }
+
+  const skillRes = validateCurriculumSkills(curriculum, FOUNDATIONAL_SKILLS, {
+    requireAllMapped: false,
+  });
+  errors.push(...skillRes.errors);
+
+  return { valid: errors.length === 0, errors };
+}
+
+export function validateCurriculumSkills(
+  curriculum: CurriculumData,
+  skills: SkillDefinition[] = FOUNDATIONAL_SKILLS,
+  options: { requireAllMapped?: boolean } = { requireAllMapped: true },
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  const validSkillIds = new Set<string>();
+
+  for (const sk of skills) {
+    if (!sk.id?.trim() || !sk.name?.trim()) {
+      errors.push(`Skill definition missing id or name.`);
+    }
+    if (validSkillIds.has(sk.id)) {
+      errors.push(`Duplicate skill ID: ${sk.id}`);
+    }
+    validSkillIds.add(sk.id);
+  }
+
+  const validEvidenceTypes = new Set([
+    'structured-assessment',
+    'self-assessment',
+    'practice-only',
+  ]);
+
+  for (const lesson of curriculum.lessons) {
+    const lessonSkills = resolveLessonSkillIds(lesson);
+    if (options.requireAllMapped && lessonSkills.length === 0) {
+      errors.push(`Lesson ${lesson.id} has no mapped skillIds.`);
+    }
+    const seenLessonSkills = new Set<string>();
+    for (const sid of lessonSkills) {
+      if (!validSkillIds.has(sid)) {
+        errors.push(`Lesson ${lesson.id} references unknown skillId: ${sid}`);
+      }
+      if (seenLessonSkills.has(sid)) {
+        errors.push(`Lesson ${lesson.id} lists duplicate skillId: ${sid}`);
+      }
+      seenLessonSkills.add(sid);
+    }
+
+    for (const ex of lesson.exercises) {
+      const assocs = resolveExerciseSkillAssociations(ex);
+      if (options.requireAllMapped && assocs.length === 0) {
+        errors.push(`Exercise ${ex.id} has no skill associations.`);
+      }
+      if (assocs.length > 0 && !assocs.some((a) => a.role === 'primary')) {
+        errors.push(`Exercise ${ex.id} is missing a primary skill association.`);
+      }
+      const seenExSkills = new Set<string>();
+      for (const a of assocs) {
+        if (!validSkillIds.has(a.skillId)) {
+          errors.push(`Exercise ${ex.id} references unknown skillId: ${a.skillId}`);
+        }
+        if (seenExSkills.has(a.skillId)) {
+          errors.push(`Exercise ${ex.id} lists duplicate skillId: ${a.skillId}`);
+        }
+        seenExSkills.add(a.skillId);
+        if (!validEvidenceTypes.has(a.evidenceType)) {
+          errors.push(`Exercise ${ex.id} has invalid evidenceType: ${a.evidenceType}`);
+        }
+      }
+    }
+  }
+
+  for (const sc of curriculum.masteryScenarios) {
+    const scSkills = resolveMasteryScenarioSkillIds(sc);
+    if (options.requireAllMapped && scSkills.length === 0) {
+      errors.push(`Mastery scenario ${sc.id} has no mapped skillIds.`);
+    }
+    const seenScSkills = new Set<string>();
+    for (const sid of scSkills) {
+      if (!validSkillIds.has(sid)) {
+        errors.push(`Mastery scenario ${sc.id} references unknown skillId: ${sid}`);
+      }
+      if (seenScSkills.has(sid)) {
+        errors.push(`Mastery scenario ${sc.id} lists duplicate skillId: ${sid}`);
+      }
+      seenScSkills.add(sid);
     }
   }
 

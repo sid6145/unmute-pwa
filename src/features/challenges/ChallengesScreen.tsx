@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Box,
   Button,
@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useTrainingData } from '../../app/useTrainingData';
+import { recommendMissions } from '../../engine/engagement';
 import { updateChallengeProgress } from '../../database/repositories/trainingRepo';
 import type { ChallengeStatus } from '../../types/persistence';
 
@@ -23,14 +24,29 @@ const STATUS_LABEL: Record<ChallengeStatus, string> = {
 
 export function ChallengesScreen() {
   const navigate = useNavigate();
-  const { allLessons, challengeProgress } = useTrainingData();
+  const { allLessons, challengeProgress, skillSummaries } = useTrainingData();
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
 
-  const allChallenges = allLessons.flatMap((l) =>
-    l.challenges.map((ch) => ({
-      ...ch,
-      lessonLabel: `${l.lessonNumber ?? '1.1'} ${l.title}`,
-    })),
+  const allChallenges = useMemo(
+    () =>
+      allLessons.flatMap((l) =>
+        l.challenges.map((ch) => ({
+          ...ch,
+          lessonLabel: `${l.lessonNumber ?? '1.1'} ${l.title}`,
+        })),
+      ),
+    [allLessons],
+  );
+
+  const suggestedMissions = useMemo(
+    () =>
+      recommendMissions({
+        challenges: allChallenges,
+        challengeProgress,
+        skillSummaries,
+        limit: 2,
+      }),
+    [allChallenges, challengeProgress, skillSummaries],
   );
 
   const getRecord = (id: string) =>
@@ -59,6 +75,50 @@ export function ChallengesScreen() {
           Small, respectful experiments across all modules. Success is your thoughtful attempt—never another person’s reaction.
         </Typography>
       </Box>
+
+      {suggestedMissions.length > 0 && (
+        <Paper sx={{ p: { xs: 2.25, sm: 2.75 }, bgcolor: 'primarySoft' }}>
+          <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
+            Suggested for your current practice
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+            Optional real-world experiments aligned with the skills you’ve been building.
+          </Typography>
+          <Stack spacing={1}>
+            {suggestedMissions.map((m) => (
+              <Box
+                key={m.id}
+                sx={{
+                  p: 1.5,
+                  borderRadius: 2,
+                  bgcolor: 'background.paper',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <Box sx={{ minWidth: 0, flex: '1 1 200px' }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                    {m.title}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {m.suggestedContext}
+                  </Typography>
+                </Box>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={() => void handleStatus(m.id, m.lessonId, 'active')}
+                >
+                  Start mission
+                </Button>
+              </Box>
+            ))}
+          </Stack>
+        </Paper>
+      )}
 
       <Stack spacing={2}>
         {allChallenges.map((ch) => {

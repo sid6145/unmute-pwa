@@ -1,8 +1,25 @@
-import { Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material';
+import { useMemo, useState } from 'react';
+import {
+  Box,
+  Button,
+  Chip,
+  Collapse,
+  LinearProgress,
+  Paper,
+  Stack,
+  Typography,
+} from '@mui/material';
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { useNavigate } from 'react-router-dom';
 import { useTrainingData } from '../../app/useTrainingData';
+import {
+  buildWeeklySummary,
+  computeConsistencySummary,
+  evaluateCuratedAchievements,
+  groupSkillsByCategory,
+} from '../../engine/engagement';
 
 const STATE_LABELS: Record<string, string> = {
   not_started: 'Not started',
@@ -15,13 +32,76 @@ const STATE_LABELS: Record<string, string> = {
 
 export function ProgressScreen() {
   const navigate = useNavigate();
+  const [expandedSkillId, setExpandedSkillId] = useState<string | null>(null);
   const {
     progression,
     curriculumProgression,
+    skillSummaries,
+    allLessons,
+    dailyActivity,
+    practiceSessions,
+    exerciseAttempts,
+    challengeProgress,
+    reflections,
     dueReviewsCount,
     incorrectIdSet,
     savedIdSet,
   } = useTrainingData();
+
+  const consistency = useMemo(
+    () =>
+      computeConsistencySummary({
+        dailyActivity,
+        practiceSessions,
+        attempts: exerciseAttempts,
+      }),
+    [dailyActivity, practiceSessions, exerciseAttempts],
+  );
+
+  const weeklySummary = useMemo(
+    () =>
+      buildWeeklySummary({
+        dailyActivity,
+        practiceSessions,
+        attempts: exerciseAttempts,
+        challengeProgress,
+        reflections,
+        skillSummaries,
+      }),
+    [
+      dailyActivity,
+      practiceSessions,
+      exerciseAttempts,
+      challengeProgress,
+      reflections,
+      skillSummaries,
+    ],
+  );
+
+  const curatedAchievements = useMemo(
+    () =>
+      evaluateCuratedAchievements({
+        attempts: exerciseAttempts,
+        practiceSessions,
+        challengeProgress,
+        reflections,
+        consistency,
+        skillSummaries,
+      }),
+    [
+      exerciseAttempts,
+      practiceSessions,
+      challengeProgress,
+      reflections,
+      consistency,
+      skillSummaries,
+    ],
+  );
+
+  const skillCategories = useMemo(
+    () => groupSkillsByCategory(skillSummaries),
+    [skillSummaries],
+  );
 
   const accuracyPct =
     progression.objectiveTotal > 0
@@ -209,7 +289,7 @@ export function ProgressScreen() {
             gap: 1.25,
           }}
         >
-          {progression.achievements.map((ach) => (
+          {curatedAchievements.map((ach) => (
             <Box
               key={ach.id}
               sx={{
@@ -246,6 +326,28 @@ export function ProgressScreen() {
         </Box>
       </Paper>
 
+      {/* Consistency & Weekly Summary (B5) */}
+      <Paper sx={{ p: { xs: 2.25, sm: 2.75 } }}>
+        <Typography variant="h3" sx={{ mb: 0.5 }}>
+          Consistency & weekly summary
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          {weeklySummary.summaryText}
+        </Typography>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 1.5,
+          }}
+        >
+          <EvidenceTile label="Current streak (days)" value={consistency.currentStreakDays} />
+          <EvidenceTile label="Longest streak (days)" value={consistency.longestStreakDays} />
+          <EvidenceTile label="Sessions this week" value={weeklySummary.sessionsThisWeek} />
+          <EvidenceTile label="Active days total" value={consistency.activeDaysCount} />
+        </Box>
+      </Paper>
+
       {/* Behavioural Evidence */}
       <Paper sx={{ p: { xs: 2.25, sm: 2.75 } }}>
         <Typography variant="h3" sx={{ mb: 1.5 }}>
@@ -272,6 +374,184 @@ export function ProgressScreen() {
           <EvidenceTile label="Reflections completed" value={progression.reflectionsCompleted} />
           <EvidenceTile label="Days practised" value={progression.daysPractised} />
         </Box>
+      </Paper>
+
+      {/* Skill Practice Evidence / Skill Map (B1 + B5) */}
+      <Paper sx={{ p: { xs: 2.25, sm: 2.75 } }}>
+        <Typography variant="h3" sx={{ mb: 0.5 }}>
+          Skill practice evidence
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Training indicators from your completed exercises, scenarios, and reflections—never personality scores or clinical grades.
+        </Typography>
+        <Stack spacing={2.5}>
+          {skillCategories.map((group) => (
+            <Box key={group.category}>
+              <Typography
+                variant="overline"
+                color="primary.main"
+                sx={{ fontWeight: 700, display: 'block', mb: 1 }}
+              >
+                {group.label} skills
+              </Typography>
+              <Stack spacing={1.25}>
+                {group.items.map((item) => {
+            const isExpanded = expandedSkillId === item.skillId;
+            const primaryLessonId = item.associatedLessonIds[0];
+            const statusBg =
+              item.evidenceStatus === 'consistent-in-practice'
+                ? 'primarySoft'
+                : item.evidenceStatus === 'developing'
+                  ? 'secondarySoft'
+                  : 'surfaceRecessed';
+            const statusColor =
+              item.evidenceStatus === 'consistent-in-practice' ? 'primary.main' : 'text.primary';
+
+            return (
+              <Box
+                key={item.skillId}
+                sx={{
+                  borderRadius: 2,
+                  bgcolor: 'surfaceRecessed',
+                  overflow: 'hidden',
+                }}
+              >
+                <Box
+                  component="button"
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => setExpandedSkillId(isExpanded ? null : item.skillId)}
+                  sx={{
+                    width: '100%',
+                    textAlign: 'left',
+                    border: 0,
+                    bgcolor: 'transparent',
+                    color: 'inherit',
+                    cursor: 'pointer',
+                    p: 1.5,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1.5,
+                    '&:hover': { bgcolor: 'action.hover' },
+                  }}
+                >
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      {item.skill.name}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                      {item.distinctExercisesPractised}/{item.availableExerciseCount} exercises (
+                      {item.coveragePct}%)
+                      {item.structuredPerformancePct !== undefined
+                        ? ` · ${item.structuredPerformancePct}% across ${item.distinctStructuredExercises} structured checks`
+                        : ''}
+                      {item.distinctScenariosCompleted > 0
+                        ? ` · ${item.distinctScenariosCompleted} scenario${item.distinctScenariosCompleted === 1 ? '' : 's'}`
+                        : ''}
+                    </Typography>
+                  </Box>
+                  <Stack direction="row" alignItems="center" spacing={1} sx={{ flexShrink: 0 }}>
+                    <Chip
+                      size="small"
+                      label={item.evidenceStatusLabel}
+                      sx={{
+                        bgcolor: statusBg,
+                        color: statusColor,
+                        fontWeight: 600,
+                      }}
+                    />
+                    <ExpandMoreIcon
+                      fontSize="small"
+                      sx={{
+                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s',
+                      }}
+                    />
+                  </Stack>
+                </Box>
+
+                <Collapse in={isExpanded}>
+                  <Box sx={{ px: 1.5, pb: 1.75, pt: 0.5, borderTop: 1, borderColor: 'divider' }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1.25 }}>
+                      {item.skill.description}
+                    </Typography>
+
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1.25 }}>
+                      <Chip
+                        size="small"
+                        variant="outlined"
+                        label={`Structured checks: ${item.distinctStructuredExercises}/${item.availableStructuredCount}`}
+                      />
+                      <Chip
+                        size="small"
+                        variant="outlined"
+                        label={`Self-assessed: ${item.distinctSelfAssessedExercises}`}
+                      />
+                      {item.distinctPracticeOnlyExercises > 0 && (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={`Guided activities: ${item.distinctPracticeOnlyExercises}`}
+                        />
+                      )}
+                      {item.availableScenarioCount > 0 && (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={`Scenarios: ${item.distinctScenariosCompleted}/${item.availableScenarioCount}`}
+                        />
+                      )}
+                      {item.reflectionEvidenceCount > 0 && (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={`Reflections: ${item.reflectionEvidenceCount}`}
+                        />
+                      )}
+                    </Stack>
+
+                    {item.structuredPerformancePct === undefined && (
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.25 }}>
+                        Structured accuracy is shown once at least 2 distinct structured checks are completed.
+                      </Typography>
+                    )}
+
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+                      {item.associatedLessonIds.map((lid) => {
+                        const lMeta = allLessons.find((l) => l.id === lid);
+                        if (!lMeta) return null;
+                        return (
+                          <Button
+                            key={lid}
+                            size="small"
+                            variant="outlined"
+                            onClick={() => navigate(`/learn/${lid}`)}
+                          >
+                            {lMeta.lessonNumber ? `${lMeta.lessonNumber} ` : ''}
+                            {lMeta.title}
+                          </Button>
+                        );
+                      })}
+                      {primaryLessonId && (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          onClick={() => navigate(`/practice/session?lessonId=${primaryLessonId}&filter=mixed&reps=5`)}
+                        >
+                          Practise
+                        </Button>
+                      )}
+                    </Stack>
+                  </Box>
+                </Collapse>
+              </Box>
+            );
+          })}
+              </Stack>
+            </Box>
+          ))}
+        </Stack>
       </Paper>
 
       {/* Review & Saved Queue */}

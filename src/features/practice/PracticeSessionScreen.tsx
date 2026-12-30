@@ -12,12 +12,16 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTrainingData } from '../../app/useTrainingData';
 import { selectExercises } from '../../engine/exerciseSelection';
+import { DEFAULT_CURRICULUM_INDEX } from '../../content/curriculumIndex';
+import { getSkillDefinition } from '../../content/skills';
+import { getSkillsForExercise } from '../../engine/skillAnalytics';
 import {
   clearActiveSession,
   completePracticeSession,
   recordExerciseAttempt,
   saveActiveSession,
   toggleSavedExercise,
+  updatePreferences,
 } from '../../database/repositories/trainingRepo';
 import {
   ExerciseRenderer,
@@ -35,6 +39,7 @@ export function PracticeSessionScreen() {
     modules,
     moduleExercises,
     activeSession,
+    preferences,
     reviewStateMap,
     savedIdSet,
     incorrectIdSet,
@@ -56,6 +61,7 @@ export function PracticeSessionScreen() {
 
   const moduleIdParam = searchParams.get('moduleId');
   const lessonIdParam = searchParams.get('lessonId');
+  const idsParam = searchParams.get('ids');
   const filterParam = (searchParams.get('filter') ?? 'mixed') as
     | ExerciseType
     | 'mixed'
@@ -65,9 +71,17 @@ export function PracticeSessionScreen() {
   const timerParam = (Number(searchParams.get('timer') ?? 0) as 0 | 5 | 10 | 15) || 0;
   const lowEnergyParam = searchParams.get('lowEnergy') === '1';
   const resumeParam = searchParams.get('resume') === '1';
-  const modeParam = searchParams.get('mode') === 'guided' ? 'lesson-guided' : 'practice';
+  const rawModeParam = searchParams.get('mode');
+  const modeParam: ActiveSessionRecord['mode'] =
+    rawModeParam === 'guided'
+      ? 'lesson-guided'
+      : rawModeParam === 'mixed'
+        ? 'mixed'
+        : rawModeParam === 'daily'
+          ? 'daily'
+          : 'practice';
 
-  const requestKey = `${resumeParam ? 'resume' : 'new'}:${moduleIdParam ?? ''}:${lessonIdParam ?? ''}:${filterParam}:${repsParam}:${timerParam}:${lowEnergyParam}`;
+  const requestKey = `${resumeParam ? 'resume' : 'new'}:${moduleIdParam ?? ''}:${lessonIdParam ?? ''}:${idsParam ?? ''}:${filterParam}:${repsParam}:${timerParam}:${lowEnergyParam}`;
 
   const scopedExercises = useMemo(() => {
     if (lessonIdParam) {
@@ -95,14 +109,26 @@ export function PracticeSessionScreen() {
       return;
     }
 
-    const selection = selectExercises({
-      exercises: scopedExercises,
-      count: repsParam,
-      filter: filterParam,
-      reviewStates: reviewStateMap,
-      incorrectIds: incorrectIdSet,
-      savedIds: savedIdSet,
-    });
+    const validIdSet = new Set(moduleExercises.map((e) => e.id));
+    const explicitIds = idsParam
+      ? idsParam
+          .split(',')
+          .map((id) => id.trim())
+          .filter((id) => validIdSet.has(id))
+          .slice(0, repsParam)
+      : [];
+
+    const selection =
+      explicitIds.length > 0
+        ? { selectedIds: explicitIds }
+        : selectExercises({
+            exercises: scopedExercises,
+            count: repsParam,
+            filter: filterParam,
+            reviewStates: reviewStateMap,
+            incorrectIds: incorrectIdSet,
+            savedIds: savedIdSet,
+          });
 
     const created: ActiveSessionRecord = {
       id: 'current',
@@ -128,6 +154,8 @@ export function PracticeSessionScreen() {
     scopedExercises,
     lessonIdParam,
     moduleIdParam,
+    idsParam,
+    moduleExercises,
     repsParam,
     filterParam,
     reviewStateMap,
@@ -197,6 +225,22 @@ export function PracticeSessionScreen() {
         : session.incorrectIds;
 
     const nextIndex = session.currentIndex + 1;
+
+    if (session.mode === 'daily' && preferences.dailyPlan) {
+      const mergedCompleted = Array.from(
+        new Set([...preferences.dailyPlan.completedExerciseIds, payload.exerciseId]),
+      );
+      const isPlanDone = nextIndex >= session.queueIds.length;
+      await updatePreferences({
+        dailyPlan: {
+          ...preferences.dailyPlan,
+          completedExerciseIds: mergedCompleted,
+          status: isPlanDone ? 'completed' : 'in-progress',
+          updatedAt: Date.now(),
+        },
+      });
+    }
+
     if (nextIndex >= session.queueIds.length) {
       await completePracticeSession({
         id: sessionId,
@@ -205,7 +249,11 @@ export function PracticeSessionScreen() {
           ? 'low-energy'
           : session.mode === 'lesson-guided'
             ? 'guided'
-            : 'independent',
+            : session.mode === 'mixed'
+              ? 'mixed'
+              : session.mode === 'daily'
+                ? 'daily'
+                : 'independent',
         exerciseFilter: session.exerciseTypeFilter ?? 'mixed',
         totalRepetitions: session.queueIds.length,
         completedRepetitions: nextCompletedIds.length,
@@ -307,6 +355,25 @@ export function PracticeSessionScreen() {
       .filter((r) => r.isObjective && r.isCorrect === false)
       .map((r) => r.exerciseId);
 
+    const encounteredSkillNames = Array.from(
+      new Set(
+        completedResults.flatMap((r) =>
+          getSkillsForExercise(r.exerciseId, DEFAULT_CURRICULUM_INDEX)
+            .map((a) => getSkillDefinition(a.skillId)?.name)
+            .filter((name): name is string => Boolean(name)),
+        ),
+      ),
+    );
+
+    const finishLabel =
+      session.mode === 'daily'
+        ? 'Daily training complete'
+        : session.mode === 'mixed'
+          ? 'Mixed practice complete'
+          : session.isLowEnergy
+            ? 'Gentle session complete'
+            : 'Session complete';
+
     return (
       <Box sx={{ maxWidth: 640, mx: 'auto', py: 3, px: 1 }}>
         <Paper sx={{ p: { xs: 2.5, sm: 3.5 } }}>
@@ -314,7 +381,7 @@ export function PracticeSessionScreen() {
             <Box>
               <Chip
                 size="small"
-                label={session.isLowEnergy ? 'Gentle session complete' : 'Session complete'}
+                label={finishLabel}
                 sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700, mb: 1 }}
               />
               <Typography variant="h1">Well practised</Typography>
@@ -338,6 +405,19 @@ export function PracticeSessionScreen() {
               <SummaryTile label="Self-assessed" value={selfCount} />
               <SummaryTile label="Marked difficult" value={difficultCount} />
             </Box>
+
+            {encounteredSkillNames.length > 0 && (
+              <Box>
+                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block', mb: 0.75 }}>
+                  SKILLS ENCOUNTERED
+                </Typography>
+                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                  {encounteredSkillNames.map((name) => (
+                    <Chip key={name} size="small" label={name} sx={{ bgcolor: 'surfaceRecessed' }} />
+                  ))}
+                </Stack>
+              </Box>
+            )}
 
             <Stack spacing={1.25}>
               {mistakeIds.length > 0 && (
@@ -364,6 +444,9 @@ export function PracticeSessionScreen() {
               >
                 Start another set
               </Button>
+              <Button variant="outlined" onClick={() => navigate('/progress')}>
+                View skill progress
+              </Button>
               <Button variant="text" onClick={() => navigate('/')}>
                 Back to Today
               </Button>
@@ -380,6 +463,7 @@ export function PracticeSessionScreen() {
       reviewStateMap[currentExercise.id] &&
       reviewStateMap[currentExercise.id].seenCount > 0,
   );
+  const isIndependentMixed = session.mode === 'mixed' || session.mode === 'daily';
 
   return (
     <Box sx={{ maxWidth: 680, mx: 'auto', py: 2, px: { xs: 1, sm: 2 } }}>
@@ -404,11 +488,17 @@ export function PracticeSessionScreen() {
         sx={{ mb: 2, height: 6, borderRadius: 3 }}
       />
 
-      {currentExerciseMeta && (
+      {isIndependentMixed ? (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>
-          {currentExerciseMeta.module ? `Module ${currentExerciseMeta.module.number} · ` : ''}
-          {currentExerciseMeta.lesson.lessonNumber} {currentExerciseMeta.lesson.title}
+          {session.mode === 'daily' ? 'Daily training · Choose your approach' : 'Mixed practice · Choose your approach'}
         </Typography>
+      ) : (
+        currentExerciseMeta && (
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>
+            {currentExerciseMeta.module ? `Module ${currentExerciseMeta.module.number} · ` : ''}
+            {currentExerciseMeta.lesson.lessonNumber} {currentExerciseMeta.lesson.title}
+          </Typography>
+        )
       )}
 
       {currentExercise && (
@@ -417,6 +507,7 @@ export function PracticeSessionScreen() {
           isSaved={savedIdSet.has(currentExercise.id)}
           timerSeconds={session.timerSeconds}
           isRevisited={isRevisited}
+          hideContextCues={isIndependentMixed}
           lessonCriteria={currentExerciseMeta?.lesson.evaluationCriteria}
           shuffleSeed={`${session.startedAt}:${currentExercise.id}`}
           onToggleSave={(id) => void toggleSavedExercise(id)}

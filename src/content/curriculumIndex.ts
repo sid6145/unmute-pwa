@@ -59,6 +59,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Active listening",
       "Conversational fluency"
     ],
+    "skillIds": [
+      "conversational-threading",
+      "question-formulation"
+    ],
     "difficulty": "Beginner",
     "learningObjective": "Recognise details in another person’s response and use them to formulate relevant, thoughtful follow-up questions—while knowing when to share, switch topics, or give someone space.",
     "evaluationCriteria": [
@@ -141,301 +145,677 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Social gathering"
+        "contextTag": "Social gathering",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-02",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Office corridor"
+        "contextTag": "Office corridor",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-03",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Weekend catch-up"
+        "contextTag": "Weekend catch-up",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-04",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Lunch break"
+        "contextTag": "Lunch break",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-05",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Gym"
+        "contextTag": "Gym",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-06",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Career change"
+        "contextTag": "Career change",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-07",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Conference coffee line"
+        "contextTag": "Conference coffee line",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-08",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "challenging",
-        "contextTag": "Movies"
+        "contextTag": "Movies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-09",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Hobbies"
+        "contextTag": "Hobbies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-10",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "New neighbour"
+        "contextTag": "New neighbour",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-11",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "challenging",
-        "contextTag": "Team standup"
+        "contextTag": "Team standup",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-12",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Travel"
+        "contextTag": "Travel",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-13",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "challenging",
-        "contextTag": "Food & cooking"
+        "contextTag": "Food & cooking",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-14",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "standard",
-        "contextTag": "Networking meetup"
+        "contextTag": "Networking meetup",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-15",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "challenging",
-        "contextTag": "Childhood memories"
+        "contextTag": "Childhood memories",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cls-16",
         "lessonId": "follow-up-questions",
         "type": "classification",
         "difficulty": "challenging",
-        "contextTag": "Everyday inconvenience"
+        "contextTag": "Everyday inconvenience",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-01",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Fitness"
+        "contextTag": "Fitness",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-02",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Mumbai life"
+        "contextTag": "Mumbai life",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-03",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Office"
+        "contextTag": "Office",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-04",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Travel"
+        "contextTag": "Travel",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-05",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "challenging",
-        "contextTag": "Learning new skills"
+        "contextTag": "Learning new skills",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-06",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Childhood"
+        "contextTag": "Childhood",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-07",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Technology"
+        "contextTag": "Technology",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-08",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Food"
+        "contextTag": "Food",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-09",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "challenging",
-        "contextTag": "Career"
+        "contextTag": "Career",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-10",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Everyday life"
+        "contextTag": "Everyday life",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-11",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "challenging",
-        "contextTag": "Personal ambition"
+        "contextTag": "Personal ambition",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-12",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Social gathering"
+        "contextTag": "Social gathering",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-13",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "challenging",
-        "contextTag": "Friendships"
+        "contextTag": "Friendships",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-14",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Movies"
+        "contextTag": "Movies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "fup-15",
         "lessonId": "follow-up-questions",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Work & hobbies"
+        "contextTag": "Work & hobbies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "det-01",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Food & independence"
+        "contextTag": "Food & independence",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-02",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Commute & habits"
+        "contextTag": "Commute & habits",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-03",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Weekend trek"
+        "contextTag": "Weekend trek",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-04",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Career shift"
+        "contextTag": "Career shift",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-05",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Family & nostalgia"
+        "contextTag": "Family & nostalgia",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-06",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Gym & recovery"
+        "contextTag": "Gym & recovery",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-07",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Music & hobbies"
+        "contextTag": "Music & hobbies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-08",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Office project"
+        "contextTag": "Office project",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-09",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Pets & home"
+        "contextTag": "Pets & home",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-10",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Travel"
+        "contextTag": "Travel",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-11",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "standard",
-        "contextTag": "Learning"
+        "contextTag": "Learning",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "det-12",
         "lessonId": "follow-up-questions",
         "type": "detail-identification",
         "difficulty": "challenging",
-        "contextTag": "Personal space"
+        "contextTag": "Personal space",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "open-01",
@@ -443,6 +823,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Office tea break",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Shreya",
         "statement": "I finally deleted all food delivery apps from my phone this week."
       },
@@ -452,6 +844,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Mumbai local / commute",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Pranav",
         "statement": "I started taking the earlier 8:10 train from Dadar, and it completely changed my mornings."
       },
@@ -461,6 +865,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Hobbies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Divya",
         "statement": "I bought a film camera from a vintage shop in Fort, and I have no idea if my first roll even turned out."
       },
@@ -470,6 +886,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Travel",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Harsh",
         "statement": "We drove up to Coorg on Saturday, and it rained the entire time we were there."
       },
@@ -479,6 +907,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Gym",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Aman",
         "statement": "I’m training for a 10K next month, mostly because my cousin challenged me to do it."
       },
@@ -488,6 +928,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Food",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Lavanya",
         "statement": "I tried making dosa batter from scratch for the first time, and it actually fermented properly."
       },
@@ -497,6 +949,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Career change",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Gaurav",
         "statement": "I turned down a higher-paying role last week because the team culture felt off during the interviews."
       },
@@ -506,6 +970,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Childhood",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Sneha",
         "statement": "When I was ten, I was convinced I was going to become a radio jockey and used to record fake shows on cassette tapes."
       },
@@ -515,6 +991,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Technology",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Yash",
         "statement": "I switched back to using a plain paper notebook for my daily tasks because digital to-do lists were stressing me out."
       },
@@ -524,6 +1012,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Movies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Ishita",
         "statement": "I went to an afternoon movie all by myself on Wednesday and it felt strangely peaceful."
       },
@@ -533,6 +1033,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Social gathering",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Kunal",
         "statement": "I’ve only lived in this neighbourhood for three weeks, so I’m still figuring out where the good grocery stores are."
       },
@@ -542,6 +1054,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Learning new skills",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Nandini",
         "statement": "I signed up for beginner badminton coaching at 30, and my calves have never forgiven me."
       },
@@ -551,6 +1075,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Everyday inconvenience",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Vivek",
         "statement": "My internet went down right before a client call, so I ended up taking the whole meeting from a noisy bakery."
       },
@@ -560,6 +1096,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Friendships",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Aarti",
         "statement": "I’ve been trying to reach out to old friends without waiting for a birthday or festival as an excuse."
       },
@@ -569,6 +1117,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Personal ambition",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Raghav",
         "statement": "I’m trying to build a tiny illustrated field guide of the birds I see from my balcony."
       },
@@ -578,6 +1138,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Moving cities",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Simran",
         "statement": "I grew up in Chandigarh, studied in Delhi, and now this is my first time living by the sea in Mumbai."
       },
@@ -587,6 +1159,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Music & events",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Omkar",
         "statement": "I went to an acoustic indie gig in a tiny bookstore on Saturday night, and there were maybe twenty people there."
       },
@@ -596,6 +1180,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Work balance",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Pallavi",
         "statement": "I’ve realised I do my best thinking between 8 and 10 in the morning, before Slack starts buzzing."
       },
@@ -605,6 +1201,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Gardening / home",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Deepak",
         "statement": "I’ve managed to keep three balcony plants alive for six months straight, which is a personal record."
       },
@@ -614,6 +1222,18 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Unfamiliar person / event",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Kavya",
         "statement": "I almost didn’t come today because I didn’t know anyone else attending."
       },
@@ -622,91 +1242,232 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Weekend"
+        "contextTag": "Weekend",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-02",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Food"
+        "contextTag": "Food",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-03",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Travel"
+        "contextTag": "Travel",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-04",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Work"
+        "contextTag": "Work",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-05",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Hobbies"
+        "contextTag": "Hobbies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-06",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "City life"
+        "contextTag": "City life",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-07",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Fitness"
+        "contextTag": "Fitness",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-08",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Books"
+        "contextTag": "Books",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-09",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Music"
+        "contextTag": "Music",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "rf-10",
         "lessonId": "follow-up-questions",
         "type": "rapid-fire",
         "difficulty": "standard",
-        "contextTag": "Everyday life"
+        "contextTag": "Everyday life",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "conv-01-lunch",
         "lessonId": "follow-up-questions",
         "type": "branching-conversation",
         "difficulty": "standard",
-        "contextTag": "Office lunch"
+        "contextTag": "Office lunch",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "conv-02-gym",
         "lessonId": "follow-up-questions",
         "type": "branching-conversation",
         "difficulty": "standard",
-        "contextTag": "Gym"
+        "contextTag": "Gym",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "conv-03-gathering",
         "lessonId": "follow-up-questions",
         "type": "branching-conversation",
         "difficulty": "challenging",
-        "contextTag": "Social gathering"
+        "contextTag": "Social gathering",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-threading",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -781,6 +1542,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Specificity",
       "Boundary awareness"
     ],
+    "skillIds": [
+      "question-formulation",
+      "conversational-threading"
+    ],
     "difficulty": "Beginner",
     "learningObjective": "Formulate questions that invite people to elaborate on their experiences, motivations, opinions, and preferences—while knowing when a simple closed question is more considerate.",
     "evaluationCriteria": [
@@ -832,42 +1597,104 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "power-of-curiosity",
         "type": "question-transform",
         "difficulty": "standard",
-        "contextTag": "Travel"
+        "contextTag": "Travel",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "conversational-threading",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "qt-02",
         "lessonId": "power-of-curiosity",
         "type": "question-transform",
         "difficulty": "standard",
-        "contextTag": "Gym"
+        "contextTag": "Gym",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "conversational-threading",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "qt-03",
         "lessonId": "power-of-curiosity",
         "type": "question-transform",
         "difficulty": "standard",
-        "contextTag": "Remote work"
+        "contextTag": "Remote work",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "conversational-threading",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "qt-04",
         "lessonId": "power-of-curiosity",
         "type": "question-transform",
         "difficulty": "standard",
-        "contextTag": "Cooking"
+        "contextTag": "Cooking",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          },
+          {
+            "skillId": "conversational-threading",
+            "role": "secondary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "cur-fup-01",
         "lessonId": "power-of-curiosity",
         "type": "follow-up-choice",
         "difficulty": "challenging",
-        "contextTag": "Boundary & consent"
+        "contextTag": "Boundary & consent",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cur-fup-02",
         "lessonId": "power-of-curiosity",
         "type": "follow-up-choice",
         "difficulty": "standard",
-        "contextTag": "Overly broad vs specific"
+        "contextTag": "Overly broad vs specific",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cur-open-01",
@@ -875,6 +1702,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Cafe catch-up",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Zoya",
         "statement": "I finally started learning how to drive in Mumbai traffic this week."
       },
@@ -884,6 +1718,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "College / learning",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Rohan",
         "statement": "I switched my college elective from economics to film appreciation."
       },
@@ -892,7 +1733,14 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "power-of-curiosity",
         "type": "branching-conversation",
         "difficulty": "standard",
-        "contextTag": "Weekend hobby"
+        "contextTag": "Weekend hobby",
+        "skillAssociations": [
+          {
+            "skillId": "question-formulation",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -933,6 +1781,9 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Reciprocity",
       "Self-disclosure",
       "Acknowledgment"
+    ],
+    "skillIds": [
+      "conversational-reciprocity"
     ],
     "difficulty": "Beginner",
     "learningObjective": "Balance curiosity with acknowledgments, observations, opinions, and brief personal contributions—without hijacking the spotlight or forcing a fixed speaking ratio.",
@@ -987,21 +1838,42 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "interview-trap",
         "type": "conversation-balance",
         "difficulty": "standard",
-        "contextTag": "Hobbies"
+        "contextTag": "Hobbies",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-reciprocity",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cb-02",
         "lessonId": "interview-trap",
         "type": "conversation-balance",
         "difficulty": "challenging",
-        "contextTag": "Sensitive moment"
+        "contextTag": "Sensitive moment",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-reciprocity",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "cb-03",
         "lessonId": "interview-trap",
         "type": "conversation-balance",
         "difficulty": "standard",
-        "contextTag": "Statement without question"
+        "contextTag": "Statement without question",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-reciprocity",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "int-open-01",
@@ -1009,6 +1881,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Coffee break",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-reciprocity",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Priya",
         "statement": "I’ve been trying to cook without looking at recipes this week, just winging it."
       },
@@ -1017,7 +1896,14 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "interview-trap",
         "type": "branching-conversation",
         "difficulty": "challenging",
-        "contextTag": "Colleague catch-up"
+        "contextTag": "Colleague catch-up",
+        "skillAssociations": [
+          {
+            "skillId": "conversational-reciprocity",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -1058,6 +1944,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Context sensitivity",
       "Boundary respect",
       "Emotional nuance"
+    ],
+    "skillIds": [
+      "appropriate-depth",
+      "question-formulation"
     ],
     "difficulty": "Intermediate",
     "learningObjective": "Progress naturally from surface facts toward experiences, motivations, and values when the relationship, setting, and partner willingness support it—and step back smoothly when someone prefers lighter ground.",
@@ -1109,21 +1999,47 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "going-deeper",
         "type": "depth-explorer",
         "difficulty": "standard",
-        "contextTag": "Fitness"
+        "contextTag": "Fitness",
+        "skillAssociations": [
+          {
+            "skillId": "appropriate-depth",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "de-02",
         "lessonId": "going-deeper",
         "type": "depth-explorer",
         "difficulty": "challenging",
-        "contextTag": "Boundary respect"
+        "contextTag": "Boundary respect",
+        "skillAssociations": [
+          {
+            "skillId": "appropriate-depth",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "deep-fup-01",
         "lessonId": "going-deeper",
         "type": "follow-up-choice",
         "difficulty": "challenging",
-        "contextTag": "Recovering from too deep"
+        "contextTag": "Recovering from too deep",
+        "skillAssociations": [
+          {
+            "skillId": "appropriate-depth",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "question-formulation",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "deep-open-01",
@@ -1131,6 +2047,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Career & meaning",
+        "skillAssociations": [
+          {
+            "skillId": "appropriate-depth",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Aditya",
         "statement": "I’ve been volunteering to teach kids coding on Saturday mornings."
       },
@@ -1139,7 +2062,14 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "going-deeper",
         "type": "branching-conversation",
         "difficulty": "standard",
-        "contextTag": "Lighter preference"
+        "contextTag": "Lighter preference",
+        "skillAssociations": [
+          {
+            "skillId": "appropriate-depth",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -1169,6 +2099,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Topic transitions",
       "Callbacks",
       "Conversational continuity"
+    ],
+    "skillIds": [
+      "topic-transition",
+      "conversational-threading"
     ],
     "difficulty": "Intermediate",
     "learningObjective": "Transition naturally between subjects using keyword associations, shared themes, callbacks to earlier details, or clean direct transitions—without forcing awkward pivots or cutting off emotional moments.",
@@ -1219,35 +2153,75 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "connecting-the-dots",
         "type": "topic-bridge",
         "difficulty": "standard",
-        "contextTag": "Commute → Remote work"
+        "contextTag": "Commute → Remote work",
+        "skillAssociations": [
+          {
+            "skillId": "topic-transition",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "tb-02",
         "lessonId": "connecting-the-dots",
         "type": "topic-bridge",
         "difficulty": "standard",
-        "contextTag": "Travel → Food / Cooking"
+        "contextTag": "Travel → Food / Cooking",
+        "skillAssociations": [
+          {
+            "skillId": "topic-transition",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "tb-03",
         "lessonId": "connecting-the-dots",
         "type": "topic-bridge",
         "difficulty": "challenging",
-        "contextTag": "Callback to earlier detail"
+        "contextTag": "Callback to earlier detail",
+        "skillAssociations": [
+          {
+            "skillId": "topic-transition",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "con-fup-01",
         "lessonId": "connecting-the-dots",
         "type": "follow-up-choice",
         "difficulty": "challenging",
-        "contextTag": "Timing check"
+        "contextTag": "Timing check",
+        "skillAssociations": [
+          {
+            "skillId": "topic-transition",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "conversational-threading",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "con-branch-01",
         "lessonId": "connecting-the-dots",
         "type": "branching-conversation",
         "difficulty": "standard",
-        "contextTag": "Multi-topic flow"
+        "contextTag": "Multi-topic flow",
+        "skillAssociations": [
+          {
+            "skillId": "topic-transition",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -1277,6 +2251,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Adaptability",
       "Graceful exits",
       "Reading cues"
+    ],
+    "skillIds": [
+      "conversation-recovery",
+      "contextual-awareness"
     ],
     "difficulty": "Intermediate",
     "learningObjective": "Respond calmly when conversations slow down or become awkward—reducing response effort, offering a share, pivoting, allowing a comfortable pause, or ending gracefully when appropriate.",
@@ -1333,21 +2311,57 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "saving-dying-conversation",
         "type": "conversation-rescue",
         "difficulty": "standard",
-        "contextTag": "One-word response"
+        "contextTag": "One-word response",
+        "skillAssociations": [
+          {
+            "skillId": "conversation-recovery",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "contextual-awareness",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "res-02",
         "lessonId": "saving-dying-conversation",
         "type": "conversation-rescue",
         "difficulty": "standard",
-        "contextTag": "Explicit disengagement"
+        "contextTag": "Explicit disengagement",
+        "skillAssociations": [
+          {
+            "skillId": "conversation-recovery",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "contextual-awareness",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "res-03",
         "lessonId": "saving-dying-conversation",
         "type": "conversation-rescue",
         "difficulty": "challenging",
-        "contextTag": "Awkward boundary hit"
+        "contextTag": "Awkward boundary hit",
+        "skillAssociations": [
+          {
+            "skillId": "conversation-recovery",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "contextual-awareness",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "res-open-01",
@@ -1355,6 +2369,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "standard",
         "contextTag": "Shy acquaintance",
+        "skillAssociations": [
+          {
+            "skillId": "conversation-recovery",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Ananya",
         "statement": "Honestly, I'm not really great at talking to new people."
       }
@@ -1386,6 +2407,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Observation",
       "Curiosity",
       "Epistemic humility"
+    ],
+    "skillIds": [
+      "emotional-cue-recognition",
+      "tentative-emotion-labeling"
     ],
     "difficulty": "Beginner",
     "learningObjective": "Distinguish explicitly communicated facts from possible emotional cues and unconfirmed interpretations, and ask respectful clarifying questions instead of assuming.",
@@ -1452,21 +2477,42 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "reading-between-lines",
         "type": "message-explorer",
         "difficulty": "standard",
-        "contextTag": "Observing cues"
+        "contextTag": "Observing cues",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-cue-recognition",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "l21-ex-2",
         "lessonId": "reading-between-lines",
         "type": "message-explorer",
         "difficulty": "standard",
-        "contextTag": "Observing cues"
+        "contextTag": "Observing cues",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-cue-recognition",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "l21-ex-3",
         "lessonId": "reading-between-lines",
         "type": "message-explorer",
         "difficulty": "challenging",
-        "contextTag": "Observing cues"
+        "contextTag": "Observing cues",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-cue-recognition",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "l21-ex-4",
@@ -1474,6 +2520,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Observing cues",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-cue-recognition",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Kabir",
         "statement": "I spent all weekend editing my portfolio, and now I’m not sure I even want to send it out."
       },
@@ -1483,6 +2536,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Observing cues",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-cue-recognition",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Neha",
         "statement": "Yeah, family stuff has been a lot this week. Anyway, ready for the client call?"
       }
@@ -1514,6 +2574,9 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Reflective listening",
       "Warmth",
       "Responsiveness"
+    ],
+    "skillIds": [
+      "reflective-listening"
     ],
     "difficulty": "Beginner",
     "learningObjective": "Replace generic acknowledgments, quick pivots, and premature reassurance with concise reflections that capture both the content and meaning of what someone shared.",
@@ -1582,28 +2645,56 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "making-people-feel-heard",
         "type": "reflection-rewrite",
         "difficulty": "standard",
-        "contextTag": "Reflective listening"
+        "contextTag": "Reflective listening",
+        "skillAssociations": [
+          {
+            "skillId": "reflective-listening",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "l22-ex-2",
         "lessonId": "making-people-feel-heard",
         "type": "reflection-rewrite",
         "difficulty": "standard",
-        "contextTag": "Reflective listening"
+        "contextTag": "Reflective listening",
+        "skillAssociations": [
+          {
+            "skillId": "reflective-listening",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "l22-ex-3",
         "lessonId": "making-people-feel-heard",
         "type": "reflection-rewrite",
         "difficulty": "challenging",
-        "contextTag": "Reflective listening"
+        "contextTag": "Reflective listening",
+        "skillAssociations": [
+          {
+            "skillId": "reflective-listening",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ]
       },
       {
         "id": "l22-ex-4",
         "lessonId": "making-people-feel-heard",
         "type": "branching-conversation",
         "difficulty": "challenging",
-        "contextTag": "Reflective listening"
+        "contextTag": "Reflective listening",
+        "skillAssociations": [
+          {
+            "skillId": "reflective-listening",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -1633,6 +2724,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Emotional vocabulary",
       "Tentative phrasing",
       "Accepting corrections"
+    ],
+    "skillIds": [
+      "tentative-emotion-labeling",
+      "emotional-cue-recognition"
     ],
     "difficulty": "Intermediate",
     "learningObjective": "Recognize nuanced or mixed emotional possibilities, offer tentative emotion labels lightly, and adjust gracefully when the other person corrects your guess.",
@@ -1685,21 +2780,42 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "naming-the-feeling",
         "type": "emotion-explorer",
         "difficulty": "standard",
-        "contextTag": "Emotion naming"
+        "contextTag": "Emotion naming",
+        "skillAssociations": [
+          {
+            "skillId": "tentative-emotion-labeling",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "l23-ex-2",
         "lessonId": "naming-the-feeling",
         "type": "emotion-explorer",
         "difficulty": "challenging",
-        "contextTag": "Emotion naming"
+        "contextTag": "Emotion naming",
+        "skillAssociations": [
+          {
+            "skillId": "tentative-emotion-labeling",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "l23-ex-3",
         "lessonId": "naming-the-feeling",
         "type": "branching-conversation",
         "difficulty": "challenging",
-        "contextTag": "Emotion naming"
+        "contextTag": "Emotion naming",
+        "skillAssociations": [
+          {
+            "skillId": "tentative-emotion-labeling",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "l23-ex-4",
@@ -1707,6 +2823,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Emotion naming",
+        "skillAssociations": [
+          {
+            "skillId": "tentative-emotion-labeling",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Zoya",
         "statement": "I just made the final loan payment. It feels weird—I’ve had it over my head for six years."
       }
@@ -1738,6 +2861,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Perspective separation",
       "Boundaries",
       "Non-defensiveness"
+    ],
+    "skillIds": [
+      "emotional-validation",
+      "contextual-awareness"
     ],
     "difficulty": "Intermediate",
     "learningObjective": "Separate a person’s understandable emotional reaction from their factual conclusions or proposed actions, so you can validate their experience while still holding your own view or boundary.",
@@ -1787,14 +2914,33 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "validation-without-agreement",
         "type": "perspective-switch",
         "difficulty": "standard",
-        "contextTag": "Validation & boundaries"
+        "contextTag": "Validation & boundaries",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-validation",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "l24-ex-2",
         "lessonId": "validation-without-agreement",
         "type": "perspective-switch",
         "difficulty": "challenging",
-        "contextTag": "Validation & boundaries"
+        "contextTag": "Validation & boundaries",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-validation",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          },
+          {
+            "skillId": "contextual-awareness",
+            "role": "secondary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "l24-ex-3",
@@ -1802,6 +2948,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Validation & boundaries",
+        "skillAssociations": [
+          {
+            "skillId": "emotional-validation",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Sana",
         "statement": "Nobody at this office actually cares about anyone else. Everyone is just fake."
       }
@@ -1833,6 +2986,9 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Support matching",
       "Asking before advising",
       "Practical helpfulness"
+    ],
+    "skillIds": [
+      "support-matching"
     ],
     "difficulty": "Intermediate",
     "learningObjective": "Recognize when someone wants to be heard versus when they are asking for practical solutions, and ask a brief preference check before offering unsolicited advice.",
@@ -1886,7 +3042,14 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "stop-trying-to-fix",
         "type": "support-simulator",
         "difficulty": "standard",
-        "contextTag": "Support matching"
+        "contextTag": "Support matching",
+        "skillAssociations": [
+          {
+            "skillId": "support-matching",
+            "role": "primary",
+            "evidenceType": "structured-assessment"
+          }
+        ]
       },
       {
         "id": "l25-ex-2",
@@ -1894,6 +3057,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Support matching",
+        "skillAssociations": [
+          {
+            "skillId": "support-matching",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Tara",
         "statement": "I have three deadlines tomorrow and I haven’t even started the slides."
       },
@@ -1902,7 +3072,14 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "stop-trying-to-fix",
         "type": "branching-conversation",
         "difficulty": "challenging",
-        "contextTag": "Support matching"
+        "contextTag": "Support matching",
+        "skillAssociations": [
+          {
+            "skillId": "support-matching",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -1932,6 +3109,10 @@ export const LESSON_METADATA: LessonMetadata[] = [
       "Contextual awareness",
       "Pacing",
       "Boundary respect"
+    ],
+    "skillIds": [
+      "contextual-awareness",
+      "conversation-recovery"
     ],
     "difficulty": "Intermediate",
     "learningObjective": "Adapt how deeply and personally you respond based on privacy, time constraints, social setting, and the other person’s cues about whether they want to continue.",
@@ -1984,7 +3165,14 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "reading-the-room",
         "type": "social-context",
         "difficulty": "standard",
-        "contextTag": "Social context"
+        "contextTag": "Social context",
+        "skillAssociations": [
+          {
+            "skillId": "contextual-awareness",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          }
+        ]
       },
       {
         "id": "l26-ex-2",
@@ -1992,6 +3180,13 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "type": "open-ended",
         "difficulty": "challenging",
         "contextTag": "Social context",
+        "skillAssociations": [
+          {
+            "skillId": "contextual-awareness",
+            "role": "primary",
+            "evidenceType": "self-assessment"
+          }
+        ],
         "speakerName": "Arjun",
         "statement": "Yeah, just a long week. Still got a 45-minute commute ahead of me."
       },
@@ -2000,7 +3195,19 @@ export const LESSON_METADATA: LessonMetadata[] = [
         "lessonId": "reading-the-room",
         "type": "branching-conversation",
         "difficulty": "challenging",
-        "contextTag": "Social context"
+        "contextTag": "Social context",
+        "skillAssociations": [
+          {
+            "skillId": "contextual-awareness",
+            "role": "primary",
+            "evidenceType": "practice-only"
+          },
+          {
+            "skillId": "conversation-recovery",
+            "role": "secondary",
+            "evidenceType": "practice-only"
+          }
+        ]
       }
     ],
     "challenges": [
@@ -2036,6 +3243,13 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Balance",
       "Topic bridging",
       "Recovery"
+    ],
+    "skillIds": [
+      "conversational-threading",
+      "question-formulation",
+      "conversational-reciprocity",
+      "topic-transition",
+      "conversation-recovery"
     ]
   },
   {
@@ -2053,6 +3267,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Conversation rescue",
       "Observation",
       "Pacing"
+    ],
+    "skillIds": [
+      "conversational-reciprocity",
+      "conversation-recovery",
+      "emotional-cue-recognition"
     ]
   },
   {
@@ -2070,6 +3289,12 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Concise sharing",
       "Boundary & time awareness",
       "Graceful exit"
+    ],
+    "skillIds": [
+      "question-formulation",
+      "conversational-reciprocity",
+      "contextual-awareness",
+      "conversation-recovery"
     ]
   },
   {
@@ -2087,6 +3312,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Personal contribution",
       "Follow-up focus",
       "Reciprocity"
+    ],
+    "skillIds": [
+      "topic-transition",
+      "conversational-reciprocity",
+      "conversational-threading"
     ]
   },
   {
@@ -2104,6 +3334,12 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Empathy without advice-giving",
       "Boundaries",
       "Recovery"
+    ],
+    "skillIds": [
+      "appropriate-depth",
+      "support-matching",
+      "contextual-awareness",
+      "conversation-recovery"
     ]
   },
   {
@@ -2121,6 +3357,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Topic transition",
       "Low pressure",
       "Graceful exit"
+    ],
+    "skillIds": [
+      "conversation-recovery",
+      "topic-transition",
+      "contextual-awareness"
     ]
   },
   {
@@ -2138,6 +3379,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Callbacks",
       "Balanced flow",
       "Depth"
+    ],
+    "skillIds": [
+      "conversational-reciprocity",
+      "conversational-threading",
+      "appropriate-depth"
     ]
   },
   {
@@ -2155,6 +3401,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Respecting boundaries",
       "Graceful exit",
       "Recovery"
+    ],
+    "skillIds": [
+      "conversation-recovery",
+      "contextual-awareness"
     ]
   },
   {
@@ -2172,6 +3422,12 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Tentative checking",
       "Reflection",
       "Recovery"
+    ],
+    "skillIds": [
+      "emotional-cue-recognition",
+      "tentative-emotion-labeling",
+      "reflective-listening",
+      "conversation-recovery"
     ]
   },
   {
@@ -2189,6 +3445,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Validation",
       "Openness",
       "Recovery"
+    ],
+    "skillIds": [
+      "emotional-cue-recognition",
+      "emotional-validation",
+      "conversation-recovery"
     ]
   },
   {
@@ -2205,6 +3466,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Support matching",
       "Shifting needs",
       "Time awareness"
+    ],
+    "skillIds": [
+      "support-matching",
+      "contextual-awareness"
     ]
   },
   {
@@ -2221,6 +3486,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Mixed emotions",
       "Tentative naming",
       "Active listening"
+    ],
+    "skillIds": [
+      "tentative-emotion-labeling",
+      "reflective-listening"
     ]
   },
   {
@@ -2237,6 +3506,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Empathy without silver-lining",
       "Support matching",
       "Recovery"
+    ],
+    "skillIds": [
+      "emotional-validation",
+      "support-matching",
+      "conversation-recovery"
     ]
   },
   {
@@ -2253,6 +3527,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Validation without agreement",
       "Boundaries",
       "De-escalation"
+    ],
+    "skillIds": [
+      "emotional-validation",
+      "contextual-awareness",
+      "conversation-recovery"
     ]
   },
   {
@@ -2269,6 +3548,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Active-constructive listening",
       "Positive cues",
       "Avoiding hijacking"
+    ],
+    "skillIds": [
+      "reflective-listening",
+      "emotional-cue-recognition"
     ]
   },
   {
@@ -2285,6 +3568,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Reading the room",
       "Privacy",
       "Follow-up timing"
+    ],
+    "skillIds": [
+      "contextual-awareness",
+      "conversation-recovery"
     ]
   },
   {
@@ -2301,6 +3588,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Tentative naming",
       "Accepting corrections",
       "Curiosity"
+    ],
+    "skillIds": [
+      "tentative-emotion-labeling",
+      "question-formulation"
     ]
   },
   {
@@ -2317,6 +3608,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Reading the room",
       "Respecting boundaries",
       "Recovery"
+    ],
+    "skillIds": [
+      "contextual-awareness",
+      "conversation-recovery"
     ]
   },
   {
@@ -2333,6 +3628,10 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Support matching",
       "Practical clarity",
       "Autonomy"
+    ],
+    "skillIds": [
+      "support-matching",
+      "contextual-awareness"
     ]
   },
   {
@@ -2349,6 +3648,11 @@ export const MASTERY_METADATA: MasteryScenarioMetadata[] = [
       "Validation without agreement",
       "Maintaining boundaries",
       "Recovery"
+    ],
+    "skillIds": [
+      "emotional-validation",
+      "contextual-awareness",
+      "conversation-recovery"
     ]
   }
 ];

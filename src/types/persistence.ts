@@ -2,6 +2,29 @@ import type { ExerciseType } from './content';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
+export type DailyDurationMinutes = 5 | 10 | 15 | 20;
+
+export interface DailyTrainingActivity {
+  exerciseId: string;
+  role: 'warm-up' | 'review' | 'focus' | 'new-application' | 'mixed-challenge';
+  skillIds: string[];
+  reasonLabel: string;
+  estimatedMinutes: number;
+}
+
+export interface DailyTrainingPlan {
+  id: string;
+  localDate: string;
+  targetMinutes: DailyDurationMinutes;
+  estimatedMinutes: number;
+  focusSkillIds: string[];
+  activities: DailyTrainingActivity[];
+  completedExerciseIds: string[];
+  status: 'not-started' | 'in-progress' | 'completed';
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface UserPreferences {
   id: 'default';
   preferredName: string;
@@ -10,6 +33,8 @@ export interface UserPreferences {
   defaultRepetitions: number;
   defaultTimerSeconds: 0 | 5 | 10 | 15;
   lowEnergyMode: boolean;
+  preferredDailyMinutes?: DailyDurationMinutes;
+  dailyPlan?: DailyTrainingPlan;
   updatedAt: number;
 }
 
@@ -33,7 +58,7 @@ export interface LessonProgressRecord {
 
 export interface ActiveSessionRecord {
   id: 'current';
-  mode: 'lesson-theory' | 'lesson-guided' | 'practice';
+  mode: 'lesson-theory' | 'lesson-guided' | 'practice' | 'mixed' | 'daily';
   lessonId: string;
   exerciseTypeFilter?: ExerciseType | 'mixed' | 'mistakes' | 'saved';
   queueIds: string[];
@@ -49,7 +74,7 @@ export interface ActiveSessionRecord {
 export interface PracticeSessionRecord {
   id: string;
   lessonId: string;
-  mode: 'guided' | 'independent' | 'low-energy';
+  mode: 'guided' | 'independent' | 'low-energy' | 'mixed' | 'daily';
   exerciseFilter: string;
   totalRepetitions: number;
   completedRepetitions: number;
@@ -71,6 +96,8 @@ export interface ExerciseAttemptRecord {
   isCorrect: boolean | null;
   selfAssessed: boolean;
   markedDifficult: boolean;
+  assisted?: boolean;
+  skillIds?: string[];
   userNote?: string;
   createdAt: number;
 }

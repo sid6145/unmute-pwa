@@ -15,7 +15,11 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useNavigate } from 'react-router-dom';
 import { useTrainingData } from '../../app/useTrainingData';
+import { DEFAULT_CURRICULUM_INDEX } from '../../content/curriculumIndex';
+import { getSkillDefinition } from '../../content/skills';
+import { buildDailyTrainingPlan, isReturningAfterBreak } from '../../engine/dailyPlanner';
 import { updatePreferences } from '../../database/repositories/trainingRepo';
+import type { DailyDurationMinutes } from '../../types/persistence';
 import { ONBOARDING_HOOK_SCENARIO } from '../../content/lessons/follow-up-questions/conversationalEnrichment';
 import { CharacterAvatar } from '../../components/CharacterAvatar';
 import { LayeredCoachingFeedback } from '../../components/LayeredCoachingFeedback';
@@ -51,12 +55,48 @@ export function TodayScreen() {
     incorrectIdSet,
     progression,
     curriculumProgression,
+    skillSummaries,
+    reviewStateMap,
   } = useTrainingData();
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(preferences.preferredName);
   const [customReps, setCustomReps] = useState('7');
   const [showCustomReps, setShowCustomReps] = useState(false);
+
+  const selectedDailyMinutes: DailyDurationMinutes = preferences.preferredDailyMinutes ?? 10;
+  const returningAfterBreak = useMemo(
+    () => isReturningAfterBreak(exerciseAttempts),
+    [exerciseAttempts],
+  );
+  const dailyPlan = useMemo(
+    () =>
+      buildDailyTrainingPlan({
+        curriculum: DEFAULT_CURRICULUM_INDEX,
+        curriculumProgression,
+        skillSummaries,
+        attempts: exerciseAttempts,
+        reviewStates: reviewStateMap,
+        incorrectIds: incorrectIdSet,
+        savedIds: savedIdSet,
+        targetMinutes: selectedDailyMinutes,
+        existingPlan: preferences.dailyPlan,
+      }),
+    [
+      curriculumProgression,
+      skillSummaries,
+      exerciseAttempts,
+      reviewStateMap,
+      incorrectIdSet,
+      savedIdSet,
+      selectedDailyMinutes,
+      preferences.dailyPlan,
+    ],
+  );
+
+  const focusSkillNames = dailyPlan.focusSkillIds
+    .map((id) => getSkillDefinition(id)?.name)
+    .filter((name): name is string => Boolean(name));
 
   // 30-second first-taste conversational hook state
   const [hookInput, setHookInput] = useState('');
@@ -190,6 +230,96 @@ export function TodayScreen() {
           >
             Resume
           </Button>
+        </Paper>
+      )}
+
+      {/* Personalized Daily Training (B4) */}
+      {dailyPlan.activities.length > 0 && (
+        <Paper sx={{ p: { xs: 2.25, sm: 2.75 } }}>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            flexWrap="wrap"
+            gap={1}
+            sx={{ mb: 1 }}
+          >
+            <Box>
+              <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
+                Today’s training
+              </Typography>
+              <Typography variant="h2">
+                {dailyPlan.status === 'completed'
+                  ? 'Today’s training complete'
+                  : returningAfterBreak
+                    ? 'Welcome back. Let’s ease into practice.'
+                    : 'Ready for today’s practice?'}
+              </Typography>
+            </Box>
+            <Chip
+              size="small"
+              label={`~${dailyPlan.estimatedMinutes} min · ${dailyPlan.activities.length} activities`}
+              sx={{ bgcolor: 'primarySoft', color: 'primary.main', fontWeight: 700 }}
+            />
+          </Stack>
+
+          {focusSkillNames.length > 0 && (
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+              Today’s focus: {focusSkillNames.join(' & ')}
+            </Typography>
+          )}
+
+          {dailyPlan.status === 'not-started' && (
+            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+              {([5, 10, 15, 20] as const).map((mins) => (
+                <Chip
+                  key={mins}
+                  size="small"
+                  label={`${mins} min`}
+                  clickable
+                  color={selectedDailyMinutes === mins ? 'primary' : 'default'}
+                  variant={selectedDailyMinutes === mins ? 'filled' : 'outlined'}
+                  onClick={() => void updatePreferences({ preferredDailyMinutes: mins })}
+                />
+              ))}
+            </Stack>
+          )}
+
+          {dailyPlan.status === 'completed' ? (
+            <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+              <Button variant="outlined" onClick={() => navigate('/practice')}>
+                Practise more
+              </Button>
+              <Button variant="text" onClick={() => navigate('/progress')}>
+                View progress
+              </Button>
+            </Stack>
+          ) : (
+            <Button
+              variant="contained"
+              startIcon={<PlayArrowRoundedIcon />}
+              onClick={async () => {
+                if (dailyPlan.status === 'in-progress' && activeSession?.mode === 'daily') {
+                  navigate('/practice/session?resume=1');
+                  return;
+                }
+                const startedPlan = {
+                  ...dailyPlan,
+                  status: 'in-progress' as const,
+                  updatedAt: Date.now(),
+                };
+                await updatePreferences({ dailyPlan: startedPlan });
+                const ids = startedPlan.activities.map((a) => a.exerciseId).join(',');
+                navigate(
+                  `/practice/session?mode=daily&ids=${ids}&filter=mixed&reps=${startedPlan.activities.length}&timer=${preferences.defaultTimerSeconds}`,
+                );
+              }}
+            >
+              {dailyPlan.status === 'in-progress'
+                ? `Resume today’s training (${dailyPlan.completedExerciseIds.length}/${dailyPlan.activities.length})`
+                : 'Start today’s training'}
+            </Button>
+          )}
         </Paper>
       )}
 

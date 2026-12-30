@@ -124,6 +124,28 @@ export type ExerciseType =
 
 export type ResponseAssessment = 'effective' | 'partially-effective' | 'ineffective';
 
+export type SkillCategory = 'conversational-flow' | 'emotional-listening';
+
+export type SkillEvidenceType =
+  | 'structured-assessment'
+  | 'self-assessment'
+  | 'practice-only';
+
+export interface ExerciseSkillAssociation {
+  skillId: string;
+  role: 'primary' | 'secondary';
+  evidenceType: SkillEvidenceType;
+}
+
+export interface SkillDefinition {
+  id: string;
+  name: string;
+  description: string;
+  category: SkillCategory;
+  moduleIds: string[];
+  lessonIds: string[];
+}
+
 interface BaseExercise {
   id: string;
   lessonId: string;
@@ -132,6 +154,7 @@ interface BaseExercise {
   difficulty: 'standard' | 'challenging';
   shuffleOptions?: boolean;
   evaluationCriteria?: string[];
+  skillAssociations?: ExerciseSkillAssociation[];
 }
 
 export interface ClassificationExercise extends BaseExercise {
@@ -534,6 +557,7 @@ export interface LessonDefinition {
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   learningObjective: string;
   evaluationCriteria?: string[];
+  skillIds?: string[];
   keyTakeaway?: string;
   workedExamples?: WorkedExampleItem[];
   counterexamples?: CounterexampleItem[];
@@ -613,6 +637,7 @@ export interface MasteryScenario {
   contentVersion?: number;
   nodes: Record<string, MasteryScenarioNode>;
   skillsTested: string[];
+  skillIds?: string[];
   hiddenPerspective?: HiddenPerspectiveReveal;
 }
 
@@ -633,6 +658,7 @@ export interface ExerciseIndexEntry {
   contextTag: string;
   speakerName?: string;
   statement?: string;
+  skillAssociations?: ExerciseSkillAssociation[];
 }
 
 export interface LessonMetadata {
@@ -645,6 +671,7 @@ export interface LessonMetadata {
   title: string;
   category: string;
   secondarySkills: string[];
+  skillIds?: string[];
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   learningObjective: string;
   evaluationCriteria?: string[];
@@ -666,6 +693,7 @@ export interface MasteryScenarioMetadata {
   personality: string;
   availableTime: string;
   skillsTested: string[];
+  skillIds?: string[];
 }
 
 export interface CurriculumIndexData {

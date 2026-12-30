@@ -14,6 +14,7 @@ import {
   buildCurriculumProgression,
   buildProgressionSummary,
 } from '../engine/progression';
+import { buildSkillPracticeSummaries } from '../engine/skillAnalytics';
 import { isExerciseDueForReview } from '../engine/reviewSchedule';
 
 export interface CurriculumLike {
@@ -138,6 +139,17 @@ export function useTrainingData(curriculum: CurriculumLike | CurriculumIndexData
     ).length;
   }, [moduleExercises, reviewStateMap]);
 
+  const skillSummaries = useMemo(
+    () =>
+      buildSkillPracticeSummaries({
+        curriculum,
+        attempts: exerciseAttempts ?? [],
+        reviewStates: reviewStates ?? [],
+        reflections: reflections ?? [],
+      }),
+    [curriculum, exerciseAttempts, reviewStates, reflections],
+  );
+
   return {
     isLoaded,
     moduleInfo,
@@ -162,5 +174,6 @@ export function useTrainingData(curriculum: CurriculumLike | CurriculumIndexData
     dailyActivity: dailyActivity ?? [],
     progression,
     curriculumProgression,
+    skillSummaries,
   };
 }

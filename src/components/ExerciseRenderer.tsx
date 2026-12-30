@@ -72,6 +72,7 @@ interface ExerciseRendererProps {
   isSaved: boolean;
   timerSeconds: 0 | 5 | 10 | 15;
   isRevisited?: boolean;
+  hideContextCues?: boolean;
   lessonCriteria?: string[];
   shuffleSeed?: string;
   onToggleSave: (exerciseId: string) => void;
@@ -90,6 +91,7 @@ export function ExerciseRenderer({
   isSaved,
   timerSeconds,
   isRevisited = false,
+  hideContextCues = false,
   lessonCriteria,
   shuffleSeed,
   onToggleSave,
@@ -124,7 +126,7 @@ export function ExerciseRenderer({
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
           <Chip
             size="small"
-            label={exercise.contextTag}
+            label={hideContextCues ? 'Independent practice' : exercise.contextTag}
             sx={{ bgcolor: 'surfaceRecessed', fontWeight: 600 }}
           />
           {isRevisited && (
